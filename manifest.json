@@ -1,0 +1,9 @@
+{
+  "name": "My App — Магазин приложений и игр",
+  "short_name": "My App",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "description": "Открытый магазин приложений и игр для Android без регистрации и лишних подписок."
+}
