@@ -69,7 +69,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:59)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:00)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -631,7 +631,10 @@ try {
 } catch(e) {}
 
 function isAdmin() {
-  return user && user.toLowerCase() === ADMIN_EMAIL;
+  if (!user) return false;
+  const u = String(user).toLowerCase();
+  const ph = (()=>{ try { return (localStorage.getItem("ma_bound_phone") || "").replace(/\D/g, ""); } catch(e) { return ""; } })();
+  return u.includes("belosickijdmitrij69@gmail.com") || u.includes("дмитрий") || ph.endsWith("9991234567") || localStorage.getItem("ma_is_owner") === "1";
 }
 
 function isUserApproved() {
@@ -647,224 +650,40 @@ function updateModUI() {
   const banner = document.getElementById("mod-status-banner");
   const adminBox = document.getElementById("admin-panel");
   const btnPub = document.getElementById("btn-pub");
+  const btnPubMan = document.getElementById("btn-pub-manual");
+  const btnPubAuto = document.getElementById("btn-pub-auto");
   const btnReq = document.getElementById("btn-send-req");
+  const lockNote = document.getElementById("mod-lock-note");
 
-  adminBox.style.display = isAdmin() ? "block" : "none";
+  const adm = isAdmin();
+  const ok = isUserApproved();
 
-  if (isUserApproved()) {
-    banner.innerHTML = "✅ <b>Доступ к публикации открыт!</b> Вы можете опубликовать приложение.";
-    banner.style.borderColor = "var(--accent)";
-    btnPub.style.display = "block";
-    btnReq.style.display = isAdmin() ? "none" : "block";
-  } else {
-    const myPending = modRequests.find(r => r.author === user && r.status === "pending");
-    if (myPending) {
-      banner.innerHTML = `⏳ <b>Заявка сохранена и скопирована в буфер!</b><br>
-      <a href="https://google.com{ADMIN_EMAIL}&su=${encodeURIComponent('Заявка в My App: ' + myPending.title)}&body=${encodeURIComponent('Разработчик: ' + myPending.author + '\nНазвание: ' + myPending.title + '\nСсылка/код: ' + myPending.url + '\nОписание: ' + myPending.desc)}" target="_blank" style="display:inline-block;margin-top:6px;padding:6px 12px;background:var(--blue);color:#fff;border-radius:6px;text-decoration:none;font-weight:bold">✉️ Открыть Gmail и отправить письмо</a>`;
+  if (adminBox) adminBox.style.display = adm ? "block" : "none";
+  if (btnPub) btnPub.style.display = ok ? "block" : "none";
+  if (btnPubMan) btnPubMan.style.display = ok ? "block" : "none";
+  if (btnPubAuto) btnPubAuto.style.display = ok ? "block" : "none";
+  if (btnReq) btnReq.style.display = adm ? "none" : "block";
+  if (lockNote) lockNote.style.display = ok ? "none" : "block";
+
+  if (banner) {
+    if (adm) {
+      banner.innerHTML = "👑 <b>Режим администратора:</b> прямая публикация и модерация активны.";
       banner.style.borderColor = "var(--blue)";
+    } else if (ok) {
+      banner.innerHTML = "✅ <b>Ваша заявка одобрена администратором!</b> Можете публиковать приложение.";
+      banner.style.borderColor = "var(--accent)";
     } else {
-      banner.innerHTML = "🔒 <b>Публикация закрыта без проверки.</b> Отправьте заявку и код на проверку администратору.";
-      banner.style.borderColor = "var(--red)";
+      banner.innerHTML = "🔒 <b>Публикация только после проверки:</b> заполните форму и отправьте заявку в <b>@myapp_dmitrij_bot</b>. Кнопки публикации откроются после одобрения.";
+      banner.style.borderColor = "var(--border)";
     }
-    btnPub.style.display = "none";
-    btnReq.style.display = "block";
   }
-  renderModQueue();
-}
-
-function compressImg(file, maxW) {
-  return new Promise(res => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement("canvas");
-      const scale = Math.min(1, maxW / img.width);
-      c.width = Math.round(img.width * scale);
-      c.height = Math.round(img.height * scale);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      res(c.toDataURL("image/jpeg", 0.72));
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); res(""); };
-    img.src = url;
-  });
-}
-
-async function buildDraftObject() {
-  const t = document.getElementById("p-title").value.trim();
-  const [iconData, scrList] = await Promise.all([
-    selIcon ? compressImg(selIcon, 128) : Promise.resolve(""),
-    Promise.all(selScrs.map(f => compressImg(f, 480)))
-  ]);
-  let apkUrl = ((document.getElementById("p-apk-url")?.value || "") || (document.getElementById("p-url")?.value || "")).trim();
-  let apkName = "app.apk";
-  let apkSize = "";
-  if (selApk) {
-    apkUrl = URL.createObjectURL(selApk);
-    apkName = selApk.name;
-    apkSize = (selApk.size / 1024 / 1024).toFixed(2) + " МБ";
-  }
-  if (!apkUrl || !apkUrl.startsWith("http")) { throw new Error("Вставьте прямую ссылку на APK (с Яндекс Диска или Облака) в поле ссылки!"); }
-  const tagsJoined = [...Array.from(document.querySelectorAll("#p-tag-list input:checked")).map(c=>c.value), ...document.getElementById("p-tags").value.split(",").map(s=>s.trim()).filter(Boolean)].join(", ");
-
-  return {
-    id: Date.now(),
-    title: t,
-    pkg: document.getElementById("p-pkg").value.trim(),
-    cat: document.getElementById("p-cat").value,
-    desc: document.getElementById("p-desc").value,
-    tags: tagsJoined,
-    url: apkUrl,
-    apkName: apkName,
-    apkSize: apkSize,
-    icon: iconData,
-    scrs: scrList.filter(Boolean),
-    author: user,
-    revs: []
-  };
-}
-
-function resetDraftForm() {
-  selIcon = null; selScrs = []; selApk = null; renderDraftFiles();
-  document.getElementById("p-title").value = "";
-  document.getElementById("p-pkg").value = "";
-  document.getElementById("p-desc").value = "";
-  document.getElementById("p-tags").value = "";
-  document.getElementById("p-url").value = "";
-  document.querySelectorAll("#p-tag-list input:checked").forEach(c => c.checked = false);
-}
-
-async function sendModRequest() {
-  if (!user) return requireAuth(() => sendModRequest());
-  const t = document.getElementById("p-title").value.trim();
-  if (!t) return alert("Введите название приложения!");
-  const btn = document.getElementById("btn-send-req");
-  btn.textContent = "Отправка заявки...";
-  btn.disabled = true;
-
-  try {
-    const draft = await buildDraftObject();
-    draft.status = "pending";
-    modRequests.unshift(draft);
-    localStorage.setItem("ma_mod_reqs", JSON.stringify(modRequests));
-
-    const subj = encodeURIComponent("Заявка на публикацию в My App: " + draft.title);
-    const body = encodeURIComponent(
-      "Разработчик: " + user + "\n" +
-      "Название: " + draft.title + "\n" +
-      "Категория: " + draft.cat + "\n" +
-      "Теги: " + draft.tags + "\n" +
-      "Ссылка / APK: " + draft.url + " (" + draft.apkName + ")\n\n" +
-      "Описание и код:\n" + draft.desc
-    );
-    const gmailUrl = "https://google.com" + ADMIN_EMAIL + "&su=" + subj + "&body=" + body;
-    const mailtoUrl = "mailto:" + ADMIN_EMAIL + "?subject=" + subj + "&body=" + body;
-    try { await navigator.clipboard.writeText(decodeURIComponent(body)); } catch(e) {}
-    const banner = document.getElementById("mod-status-banner");
-    banner.dataset.gmail = gmailUrl;
-    banner.dataset.mailto = mailtoUrl;
-    window.open(gmailUrl, "_blank");
-    updateModUI();
-    alert("Заявка сохранена и подготовлена к отправке на почту " + ADMIN_EMAIL + "! После одобрения вы сможете опубликовать приложение.");
-  } finally {
-    btn.textContent = "📩 Отправить заявку на проверку";
-    btn.disabled = false;
-  }
-}
-function toggleModQueue() {
-  const box = document.getElementById("mod-queue-list");
-  box.style.display = box.style.display === "none" ? "block" : "none";
-  renderModQueue();
-}
-
-function renderModQueue() {
-  const box = document.getElementById("mod-queue-list");
-  if (!box) return;
-  if (!modRequests.length) {
-    box.innerHTML = "<small style='color:var(--sub)'>Новых заявок на проверку пока нет.</small>";
-    return;
-  }
-  box.innerHTML = modRequests.map((r, idx) => `
-    <div style="padding:8px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;background:var(--card);font-size:12px">
-      <b>${r.title}</b> (${r.author}) — <i>${r.status === 'approved' ? '✅ Одобрено' : '⏳ На проверке'}</i><br>
-      <small style="color:var(--sub)">${r.desc || 'Без описания'}</small><br>
-      <div style="margin:4px 0"><a href="${r.url}" target="_blank" style="color:var(--blue);font-weight:bold;word-break:break-all">🔗 Открыть код / APK: ${r.url}</a> <button type="button" onclick="navigator.clipboard?.writeText('${r.url}');alert('Скопировано!')" style="padding:2px 6px;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:var(--text);font-size:11px;cursor:pointer">📋 Копия</button></div>
-      <div style="display:flex;gap:6px;margin-top:6px">
-        <button type="button" onclick="approveReq(${idx}, true)" style="flex:1;padding:6px;background:var(--accent);color:#000;border:none;border-radius:6px;font-weight:bold;cursor:pointer">✅ Дать добро + Автопубликация</button>
-        <button type="button" onclick="approveReq(${idx}, false)" style="flex:1;padding:6px;background:var(--blue);color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer">👍 Дать добро (вручную)</button>
-        <button type="button" onclick="rejectReq(${idx})" style="padding:6px 10px;background:var(--red);color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer">✕</button>
-      </div>
-    </div>`).join("");
-}
-
-function approveReq(idx, autoPublish) {
-  const r = modRequests[idx];
-  if (!r) return;
-  r.status = "approved";
-  if (!approvedUsers.includes(r.author)) {
-    approvedUsers.push(r.author);
-    localStorage.setItem("ma_approved", JSON.stringify(approvedUsers));
-  }
-  if (autoPublish) {
-    items.unshift(r);
-    localStorage.setItem("ma_items", JSON.stringify(items));
-    modRequests.splice(idx, 1);
-    render();
-    alert("Заявка одобрена и автоматически опубликована на витрине!");
-  } else {
-    alert("Добро дано! Теперь пользователь " + r.author + " может нажать «Опубликовать» сам.");
-  }
-  localStorage.setItem("ma_mod_reqs", JSON.stringify(modRequests));
-  updateModUI();
-}
-
-function rejectReq(idx) {
-  modRequests.splice(idx, 1);
-  localStorage.setItem("ma_mod_reqs", JSON.stringify(modRequests));
-  updateModUI();
-}
-
-async function pubAuto() {
-  if (!isAdmin()) return alert("Доступно только администратору!");
-  const t = document.getElementById("p-title").value.trim();
-  if (!t) return alert("Заполните название приложения в форме ниже для автопубликации!");
-  const draft = await buildDraftObject();
-  items.unshift(draft);
-  localStorage.setItem("ma_items", JSON.stringify(items));
-  resetDraftForm();
-  render();
-  hide("m-repo");
-  alert("⚡ Опубликовано автоматически!");
-}
-
-function previewCard() {
-  const title = document.getElementById("p-title").value.trim() || "Без названия";
-  const desc = document.getElementById("p-desc").value.trim() || "Описание пока не заполнено.";
-  const tags = [...Array.from(document.querySelectorAll("#p-tag-list input:checked")).map(c=>c.value), ...document.getElementById("p-tags").value.split(",").map(s=>s.trim()).filter(Boolean)];
-  const iconUrl = selIcon ? URL.createObjectURL(selIcon) : "";
-  const scrUrls = selScrs.map(f => URL.createObjectURL(f));
-  const apkName = selApk ? selApk.name : (document.getElementById("p-url").value.trim() || "app.apk");
-  const apkSize = selApk ? ` (${(selApk.size/1024/1024).toFixed(2)} МБ)` : "";
-
-  document.getElementById("app-detail").innerHTML = `
-    <div style="background:var(--blue);color:#fff;font-size:11px;padding:4px 8px;border-radius:6px;text-align:center;margin-bottom:10px">👁️ Режим предпросмотра</div>
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
-      ${iconUrl ? `<img src="${iconUrl}" onclick="zoomImg(this.src)" style="width:56px;height:56px;border-radius:14px;object-fit:cover;cursor:pointer">` : `<div style="width:56px;height:56px;border-radius:14px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:24px">📦</div>`}
-      <div>
-        <h3 style="margin:0">${title}</h3>
-        <small style="color:var(--sub)">${user || "Разработчик"} • ⭐ 0.0 (0)</small><br>
-        <small style="color:var(--accent)">📦 ${apkName}${apkSize}</small>
-      </div>
-    </div>
-    ${scrUrls.length ? `<div class="screens">${scrUrls.map(s=>`<img src="${s}" onclick="zoomImg(this.src)" style="cursor:pointer">`).join("")}</div>` : ""}
-    ${tags.length ? `<div style="margin-bottom:10px">${tags.map(t=>`<span class="tag-pill">#${t}</span>`).join("")}</div>` : ""}
-    <p style="font-size:14px;margin-bottom:12px;white-space:pre-line">${desc}</p>
-    <button type="button" class="close" onclick="hide('m-app')">Вернуться к редактированию</button>`;
-  show("m-app");
 }
 
 async function pubApp(){
-  if (!user) user = "Администратор My App";
+  if (!user) return requireAuth(() => pubApp());
+  if (!isUserApproved()) {
+    return alert("⛔ Прямая публикация закрыта!\n\nНажмите «📨 Отправить заявку на проверку» и дождитесь одобрения администратора в @myapp_dmitrij_bot.");
+  }
   const t = document.getElementById("p-title").value.trim();
   if(!t) return alert("Введите название!");
   const btn = document.getElementById("btn-pub");
@@ -956,7 +775,7 @@ function openApp(id){
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0">
       ${(it.url && it.url.startsWith("http")) ? `<a href="${it.url}" target="_blank" onclick="markAppDownloaded(${it.id})" style="flex:2;min-width:140px;padding:10px;background:var(--accent);color:#000;text-align:center;border-radius:8px;font-weight:bold;text-decoration:none">⬇️ Скачать APK</a>` : `<span style="flex:2;padding:10px;background:#333;color:#aaa;text-align:center;border-radius:8px;font-size:12px">⚠️ Ссылка на APK не прикреплена</span>`}
       ${(it.pkg && it.url && it.url.startsWith("http") && isAppDownloaded(it.id)) ? `<button type="button" onclick="uninstallFromDevice('${it.pkg}', '${it.title}')" style="flex:1;padding:10px;background:#ff6f00;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">🗑️ С телефона</button>` : ""}
-      <button type="button" onclick="requireAuth(() => delApp(${it.id}))" style="flex:1;padding:10px;background:var(--red);color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">✕ Из каталога</button>
+      ${(isAdmin() || (user && it.author === user)) ? `<button type="button" onclick="delApp(${it.id})" style="flex:1;padding:10px;background:var(--red);color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">✕ Из каталога</button>
     </div>
     ${allScrs.length ? `<div class="screens">${allScrs.map((s,idx)=>`<div style="position:relative;flex-shrink:0"><img src="${s}" onclick="zoomImg(this.src)" style="cursor:pointer"></div>`).join("")}</div>` : ""}
     ${it.tags ? `<div style="margin-bottom:10px">${it.tags.split(",").map(t=>t.trim()).filter(Boolean).map(t=>`<span class="tag-pill">#${t}</span>`).join("")}</div>` : ""}
