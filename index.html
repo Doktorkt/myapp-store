@@ -2,13 +2,14 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="color-scheme" content="only light">
-<meta name="supported-color-schemes" content="only light">
+<meta name="color-scheme" content="dark light">
+<meta name="supported-color-schemes" content="dark light">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My App — Магазин приложений и игр без регистрации</title>
 <meta name="description" content="My App (Май Апп) — бесплатный магазин приложений и игр для Android. Скачивайте APK напрямую без паспорта.">
 <meta name="keywords" content="My App, май апп, магазин приложений, скачать игры, андроид приложения, apk">
 <style>
+html { background: #121212; }
 :root{--bg:#121212;--card:#1e1e1e;--text:#fff;--sub:#aaa;--accent:#00c853;--blue:#2979ff;--red:#d32f2f;--border:#333}
 html.light, body.light {
   color-scheme: only light !important;
@@ -65,7 +66,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:43)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:44)</small></h2>
 <div class="top">
   <button class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
