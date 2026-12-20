@@ -9,8 +9,8 @@
 <meta name="description" content="My App (Май Апп) — бесплатный магазин приложений и игр для Android. Скачивайте APK напрямую без паспорта.">
 <meta name="keywords" content="My App, май апп, магазин приложений, скачать игры, андроид приложения, apk">
 <style>
-html { background: #121212; }
-:root{--bg:#121212;--card:#1e1e1e;--text:#fff;--sub:#aaa;--accent:#00c853;--blue:#2979ff;--red:#d32f2f;--border:#333}
+html { background: rgb(18,18,19); }
+:root{--bg:rgb(18,18,19);--card:rgb(30,30,32);--text:#fff;--sub:#aaa;--accent:#00c853;--blue:#2979ff;--red:#d32f2f;--border:#333}
 html.light, body.light {
   color-scheme: only light !important;
   forced-color-adjust: none !important;
@@ -35,7 +35,7 @@ html.light .chip, html.light .tag-chk, html.light .tag-pill {
   border-color: #d6ccb8 !important;
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-body{background:var(--bg);color:var(--text);padding:12px 12px 80px}
+body{background:var(--bg);color:var(--text);padding:12px 12px 24px}
 .top{display:flex;gap:6px;margin-bottom:12px}
 .btn{flex:1;padding:10px 6px;border-radius:10px;background:var(--card);color:var(--text);border:1px solid var(--border);font-size:13px;font-weight:bold;text-align:center;cursor:pointer}
 .search{width:100%;padding:11px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);margin-bottom:14px}
@@ -43,7 +43,7 @@ body{background:var(--bg);color:var(--text);padding:12px 12px 80px}
 .circle{min-width:82vw;height:82vw;max-width:340px;max-height:340px;border-radius:50%;background:var(--card);border:3px solid var(--blue);display:flex;flex-direction:column;align-items:center;padding:24px;overflow-y:auto;flex-shrink:0}
 .circle.g{border-color:var(--accent)}
 .chip{display:block;width:100%;padding:8px 12px;margin-top:8px;background:var(--bg);border:1px solid var(--border);border-radius:20px;color:var(--text);text-align:center;font-size:13px;cursor:pointer}
-.dl{position:fixed;bottom:12px;left:12px;right:12px;padding:14px;border-radius:14px;background:var(--accent);color:#000;text-align:center;font-weight:bold;text-decoration:none}
+.dl{display:block;width:100%;margin:14px 0;padding:14px;border-radius:14px;background:var(--accent);color:#000;text-align:center;font-weight:bold;text-decoration:none}
 .modal{display:none;width:100%;margin-bottom:14px}
 .box{background:var(--card);width:100%;border-radius:16px;padding:16px;border:1px solid var(--border)}
 input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
@@ -69,7 +69,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:47)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:48)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -207,8 +207,8 @@ if (isApp) {
 function applyTheme(isLight) {
   document.documentElement.classList.toggle("light", isLight);
   document.body.classList.toggle("light", isLight);
-  document.documentElement.style.backgroundColor = isLight ? "#fdf6e3" : "#121212";
-  document.body.style.backgroundColor = isLight ? "#fdf6e3" : "#121212";
+  document.documentElement.style.backgroundColor = isLight ? "#fdf6e3" : "rgb(18,18,19)";
+  document.body.style.backgroundColor = isLight ? "#fdf6e3" : "rgb(18,18,19)";
   document.body.style.color = isLight ? "#111111" : "#ffffff";
 }
 
