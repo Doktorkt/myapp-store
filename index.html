@@ -69,7 +69,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:55)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:56)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -275,7 +275,7 @@ function resetDeviceBinding() {
 }
 function logout() {
   user = "";
-  try { localStorage.removeItem("ma_user"); } catch(e) {}
+  try { localStorage.removeItem("ma_user"); document.cookie = "ma_user=; path=/; max-age=0"; } catch(e) {}
   document.getElementById("btn-user").textContent = "Войти";
   const btnOut = document.getElementById("btn-logout-set");
   if (btnOut) btnOut.style.display = "none";
@@ -373,6 +373,34 @@ const BOT_SECRET = "MYAPP_2026_SECRET_KEY";
 const BOT_USER   = "myapp_dmitrij_bot";
 let currentReqId = "";
 let isReqApproved = false;
+
+
+function saveAuthForever(u, ph) {
+  try {
+    if (u) {
+      localStorage.setItem("ma_user", u);
+      document.cookie = "ma_user=" + encodeURIComponent(u) + "; path=/; max-age=315360000; SameSite=Lax";
+    }
+    if (ph) {
+      localStorage.setItem("ma_bound_phone", ph);
+      document.cookie = "ma_phone=" + encodeURIComponent(ph) + "; path=/; max-age=315360000; SameSite=Lax";
+    }
+  } catch(e) {}
+}
+function loadAuthForever() {
+  try {
+    let u = localStorage.getItem("ma_user") || "";
+    let ph = localStorage.getItem("ma_bound_phone") || "";
+    const mU = document.cookie.match(/(?:^|; )ma_user=([^;]*)/);
+    const mP = document.cookie.match(/(?:^|; )ma_phone=([^;]*)/);
+    if (!u && mU) u = decodeURIComponent(mU[1]);
+    if (!ph && mP) ph = decodeURIComponent(mP[1]);
+    if (u) {
+      user = u;
+      saveAuthForever(u, ph);
+    }
+  } catch(e) {}
+}
 
 function getDeviceId() {
   let did = "";
@@ -988,6 +1016,7 @@ function render(){
   document.getElementById('list-app').innerHTML = f.filter(i=>i.cat==='app').map(chipHtml).join('') || '<small style="display:block;text-align:center;color:var(--sub);margin-top:10px">Пока пусто</small>';
   document.getElementById('list-game').innerHTML = f.filter(i=>i.cat==='game').map(chipHtml).join('') || '<small style="display:block;text-align:center;color:var(--sub);margin-top:10px">Пока пусто</small>';
 }
+loadAuthForever();
 render();
 </script>
 </body>
