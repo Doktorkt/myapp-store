@@ -69,7 +69,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:58)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:59)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -1027,6 +1027,12 @@ function render(){
   document.getElementById('list-app').innerHTML = f.filter(i=>i.cat==='app').map(chipHtml).join('') || '<small style="display:block;text-align:center;color:var(--sub);margin-top:10px">Пока пусто</small>';
   document.getElementById('list-game').innerHTML = f.filter(i=>i.cat==='game').map(chipHtml).join('') || '<small style="display:block;text-align:center;color:var(--sub);margin-top:10px">Пока пусто</small>';
 }
+
+if (!localStorage.getItem("ma_clean_1059")) {
+  localStorage.removeItem("ma_items");
+  localStorage.setItem("ma_clean_1059", "1");
+}
+
 loadAuthForever();
 render();
 </script>
