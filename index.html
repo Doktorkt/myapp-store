@@ -865,7 +865,7 @@ function openApp(id){
 function addRev(id){
   const it = items.find(x=>x.id===id), t = document.getElementById('rv-t').value.trim(); if(!it||!t) return;
   it.revs.unshift({u:user,s:+document.getElementById('rv-s').value,t});
-  try { localStorage.setItem('ma_items', JSON.stringify(items)); } catch(e) {}
+  try { localStorage.setItem('ma_items', JSON.stringify(items)); } catch(e) {} if (typeof saveAppToCloud === 'function') saveAppToCloud(it);
   openApp(id);
 }
 
