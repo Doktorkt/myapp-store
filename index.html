@@ -39,8 +39,8 @@ body{background:var(--bg);color:var(--text);padding:12px 12px 80px}
 .top{display:flex;gap:6px;margin-bottom:12px}
 .btn{flex:1;padding:10px 6px;border-radius:10px;background:var(--card);color:var(--text);border:1px solid var(--border);font-size:13px;font-weight:bold;text-align:center;cursor:pointer}
 .search{width:100%;padding:11px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);margin-bottom:14px}
-.circles{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
-.circle{min-width:82vw;height:82vw;max-width:340px;max-height:340px;border-radius:50%;background:var(--card);border:3px solid var(--blue);scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;padding:24px;overflow-y:auto;flex-shrink:0}
+.circles{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px}
+.circle{min-width:82vw;height:82vw;max-width:340px;max-height:340px;border-radius:50%;background:var(--card);border:3px solid var(--blue);display:flex;flex-direction:column;align-items:center;padding:24px;overflow-y:auto;flex-shrink:0}
 .circle.g{border-color:var(--accent)}
 .chip{display:block;width:100%;padding:8px 12px;margin-top:8px;background:var(--bg);border:1px solid var(--border);border-radius:20px;color:var(--text);text-align:center;font-size:13px;cursor:pointer}
 .dl{position:fixed;bottom:12px;left:12px;right:12px;padding:14px;border-radius:14px;background:var(--accent);color:#000;text-align:center;font-weight:bold;text-decoration:none}
@@ -60,13 +60,16 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
 
   * { -webkit-tap-highlight-color: transparent !important; }
   button, .card, input, select, textarea { transition: none !important; }
+
+  html, body { overscroll-behavior: none !important; scroll-behavior: auto !important; }
+  .modal, .box, .circle, .btn, .chip { will-change: auto !important; backface-visibility: hidden !important; }
 </style>
   <meta name="yandex-verification" content="b570c5d775f42646" />
   <meta name="google-site-verification" content="02Enl4yba_6yQQ8mJwW3kMlryf_kkiXrzjPQJvxYzuQ" />
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:45)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:46)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
