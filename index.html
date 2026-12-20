@@ -69,7 +69,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:51)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:52)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -78,13 +78,13 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
 <input class="search" id="q" oninput="render()" placeholder="Поиск по названию, тегам, описанию...">
 <div id="self-card" style="display:none;background:var(--card);border:2px solid var(--accent);padding:12px;border-radius:14px;margin-bottom:12px;text-align:center;">
   <b>🚀 My App — Официальный клиент магазина</b><br>
-  <button type="button" onclick="downloadClientApk(this)" style="display:inline-block;margin-top:8px;padding:8px 16px;background:var(--accent);color:#000;border:none;border-radius:8px;font-weight:bold;cursor:pointer">Скачать My App (APK)</button>
+  <a href="./store.apk" download="MyApp.apk" style="display:inline-block;margin-top:8px;padding:8px 16px;background:var(--accent);color:#000;border-radius:8px;font-weight:bold;text-decoration:none">Скачать My App (APK)</a>
 </div>
 <div class="circles">
   <div class="circle"><b data-t="apps">📱 Приложения</b><div id="list-app" style="width:100%"></div></div>
   <div class="circle g"><b data-t="games">🎮 Игры</b><div id="list-game" style="width:100%"></div></div>
 </div>
-<button type="button" class="dl" style="border:none;cursor:pointer;font-size:15px" onclick="downloadClientApk(this)" data-t="dl">⬇️ Скачать My App (APK)</button>
+<a class="dl" href="./store.apk" download="MyApp.apk" data-t="dl">⬇️ Скачать My App (APK)</a>
 <div class="modal" id="m-login"><div class="box">
   <h3 style="margin-bottom:6px;">Вход через @myapp_dmitrij_bot</h3>
   <p style="font-size:12px;color:var(--sub);margin-bottom:10px">Номер телефона подтверждается через <b>@myapp_dmitrij_bot</b> — чужой или выдуманный номер ввести невозможно.</p>
