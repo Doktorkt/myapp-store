@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="color-scheme" content="dark light">
-<meta name="supported-color-schemes" content="dark light">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My App — Магазин приложений и игр без регистрации</title>
 <meta name="description" content="My App (Май Апп) — бесплатный магазин приложений и игр для Android. Скачивайте APK напрямую без паспорта.">
@@ -44,7 +44,7 @@ body{background:var(--bg);color:var(--text);padding:12px 12px 80px}
 .circle.g{border-color:var(--accent)}
 .chip{display:block;width:100%;padding:8px 12px;margin-top:8px;background:var(--bg);border:1px solid var(--border);border-radius:20px;color:var(--text);text-align:center;font-size:13px;cursor:pointer}
 .dl{position:fixed;bottom:12px;left:12px;right:12px;padding:14px;border-radius:14px;background:var(--accent);color:#000;text-align:center;font-weight:bold;text-decoration:none}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);align-items:center;justify-content:center;padding:16px;z-index:99}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#0a0a0a;align-items:flex-start;justify-content:center;padding:16px;z-index:99;overflow-y:auto;transform:translateZ(0)}
 .box{background:var(--card);width:100%;max-width:400px;border-radius:16px;padding:16px;max-height:85vh;overflow-y:auto;border:1px solid var(--border)}
 input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
 .full{width:100%;padding:10px;border:none;border-radius:8px;background:var(--blue);color:#fff;font-weight:bold;margin-bottom:8px;cursor:pointer}
@@ -66,11 +66,11 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:44)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:45)</small></h2>
 <div class="top">
-  <button class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
-  <button class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
-  <button class="btn" onclick="show('m-set')" data-t="set">Настройки</button>
+  <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
+  <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
+  <button type="button" class="btn" onclick="show('m-set')" data-t="set">Настройки</button>
 </div>
 <input class="search" id="q" oninput="render()" placeholder="Поиск по названию, тегам, описанию...">
 <div id="self-card" style="display:none;background:var(--card);border:2px solid var(--accent);padding:12px;border-radius:14px;margin-bottom:12px;text-align:center;">
@@ -161,25 +161,25 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
       <button type="button" id="btn-pub-auto" type="button" class="full" style="background:var(--blue);color:#fff" onclick="pubApp()">⚡ Опубликовать автоматически</button>
     </div>
   </div>
-  <button class="close" onclick="hide('m-repo')">Закрыть</button>
+  <button type="button" class="close" onclick="hide('m-repo')">Закрыть</button>
 </div></div>
 
 <div class="modal" id="m-set"><div class="box">
   <h3 style="margin-bottom:10px;" data-t="set">Настройки</h3>
-  <button class="full" onclick="toggleTheme()">🌓 Сменить тему экрана</button>
-  <button class="full" onclick="toggleLang()">🌐 Сменить язык (RU / EN)</button>
+  <button type="button" class="full" onclick="toggleTheme()">🌓 Сменить тему экрана</button>
+  <button type="button" class="full" onclick="toggleLang()">🌐 Сменить язык (RU / EN)</button>
   <div id="dev-bind-info" style="font-size:12px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);margin-bottom:8px"></div>
-  <button class="full" style="background:var(--card);color:var(--red);border:1px solid var(--red)" onclick="resetDeviceBinding()">🔄 Сбросить привязку устройства</button>
-  <button class="full" id="btn-bind-phone" style="display:none;background:var(--card);color:var(--text);border:1px solid var(--border)" onclick="bindOwnerPhone()">📱 Привязать свой номер телефона</button>
-  <button class="full" id="btn-logout-set" style="background:var(--red);display:none" onclick="logout()">🚪 Выйти из профиля</button>
+  <button type="button" class="full" style="background:var(--card);color:var(--red);border:1px solid var(--red)" onclick="resetDeviceBinding()">🔄 Сбросить привязку устройства</button>
+  <button type="button" class="full" id="btn-bind-phone" style="display:none;background:var(--card);color:var(--text);border:1px solid var(--border)" onclick="bindOwnerPhone()">📱 Привязать свой номер телефона</button>
+  <button type="button" class="full" id="btn-logout-set" style="background:var(--red);display:none" onclick="logout()">🚪 Выйти из профиля</button>
   <p style="font-size:12px;color:var(--sub);margin:10px 0"><b>Политика конфиденциальности:</b> Паспортные данные не требуются. Используется только почта или телефон и пароль.</p>
-  <button class="close" onclick="hide('m-set')">Закрыть</button>
+  <button type="button" class="close" onclick="hide('m-set')">Закрыть</button>
 </div></div>
 
 <div class="modal" id="m-img" style="z-index:200" onclick="hide('m-img')">
   <div style="text-align:center;max-width:95vw;max-height:90vh">
     <img id="zoom-pic" src="" style="max-width:95vw;max-height:80vh;border-radius:12px;border:1px solid var(--border);display:block;margin:0 auto 10px">
-    <button class="close" style="background:var(--card);color:var(--text);width:auto;padding:8px 24px">Закрыть</button>
+    <button type="button" class="close" style="background:var(--card);color:var(--text);width:auto;padding:8px 24px">Закрыть</button>
   </div>
 </div>
 
@@ -344,7 +344,7 @@ async function loadCloudApps() {
       }
       if (added) {
         try { localStorage.setItem("ma_items", JSON.stringify(items)); } catch(e) {}
-        if (typeof render === "function") render();
+        if (typeof render === "function" && !window._userTouched) render();
       }
     }
   } catch (e) {}
@@ -828,7 +828,7 @@ function previewCard() {
     ${scrUrls.length ? `<div class="screens">${scrUrls.map(s=>`<img src="${s}" onclick="zoomImg(this.src)" style="cursor:pointer">`).join("")}</div>` : ""}
     ${tags.length ? `<div style="margin-bottom:10px">${tags.map(t=>`<span class="tag-pill">#${t}</span>`).join("")}</div>` : ""}
     <p style="font-size:14px;margin-bottom:12px;white-space:pre-line">${desc}</p>
-    <button class="close" onclick="hide('m-app')">Вернуться к редактированию</button>`;
+    <button type="button" class="close" onclick="hide('m-app')">Вернуться к редактированию</button>`;
   show("m-app");
 }
 
@@ -877,26 +877,26 @@ function openApp(id){
   const allScrs = it.scrs && it.scrs.length ? it.scrs : (it.scr ? [it.scr] : []);
   document.getElementById("app-detail").innerHTML = `
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
-      ${it.icon ? `<div style="position:relative"><img src="${it.icon}" onclick="zoomImg(this.src)" style="width:56px;height:56px;border-radius:14px;object-fit:cover;cursor:pointer">${user ? `<button onclick="delMedia(${it.id},'icon')" title="Удалить иконку" style="position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;font-weight:bold;cursor:pointer">✕</button>` : ""}</div>` : `<div style="width:56px;height:56px;border-radius:14px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:24px">📦</div>`}
+      ${it.icon ? `<div style="position:relative"><img src="${it.icon}" onclick="zoomImg(this.src)" style="width:56px;height:56px;border-radius:14px;object-fit:cover;cursor:pointer">${user ? `<button type="button" onclick="delMedia(${it.id},'icon')" title="Удалить иконку" style="position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;font-weight:bold;cursor:pointer">✕</button>` : ""}</div>` : `<div style="width:56px;height:56px;border-radius:14px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:24px">📦</div>`}
       <div>
         <h3 style="margin:0">${it.title}</h3>
         <small style="color:var(--sub)">${it.author} • ⭐ ${avg} (${it.revs.length})</small><br>
-        ${it.apkName ? `<small style="color:var(--accent)">📦 ${it.apkName}${it.apkSize ? " (" + it.apkSize + ")" : ""} ${user ? `<button onclick="delMedia(${it.id},'apk')" style="background:var(--red);color:#fff;border:none;border-radius:6px;padding:1px 6px;font-size:11px;margin-left:4px;cursor:pointer">✕ файл</button>` : ""}</small>` : ""}
+        ${it.apkName ? `<small style="color:var(--accent)">📦 ${it.apkName}${it.apkSize ? " (" + it.apkSize + ")" : ""} ${user ? `<button type="button" onclick="delMedia(${it.id},'apk')" style="background:var(--red);color:#fff;border:none;border-radius:6px;padding:1px 6px;font-size:11px;margin-left:4px;cursor:pointer">✕ файл</button>` : ""}</small>` : ""}
       </div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0">
       <a href="${it.url}" download="${it.apkName || 'app.apk'}" style="flex:2;min-width:140px;padding:10px;background:var(--accent);color:#000;text-align:center;border-radius:8px;font-weight:bold;text-decoration:none">⬇️ Скачать APK</a>
-      ${it.pkg ? `<button onclick="uninstallFromDevice('${it.pkg}')" style="flex:1;padding:10px;background:#ff6f00;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">🗑️ С телефона</button>` : ""}
-      <button onclick="requireAuth(() => delApp(${it.id}))" style="flex:1;padding:10px;background:var(--red);color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">✕ Из каталога</button>
+      ${it.pkg ? `<button type="button" onclick="uninstallFromDevice('${it.pkg}')" style="flex:1;padding:10px;background:#ff6f00;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">🗑️ С телефона</button>` : ""}
+      <button type="button" onclick="requireAuth(() => delApp(${it.id}))" style="flex:1;padding:10px;background:var(--red);color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">✕ Из каталога</button>
     </div>
-    ${allScrs.length ? `<div class="screens">${allScrs.map((s,idx)=>`<div style="position:relative;flex-shrink:0"><img src="${s}" onclick="zoomImg(this.src)" style="cursor:pointer">${user ? `<button onclick="delMedia(${it.id},'scr',${idx})" title="Удалить скриншот" style="position:absolute;top:4px;right:4px;background:var(--red);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:12px;font-weight:bold;cursor:pointer">✕</button>` : ""}</div>`).join("")}</div>` : ""}
+    ${allScrs.length ? `<div class="screens">${allScrs.map((s,idx)=>`<div style="position:relative;flex-shrink:0"><img src="${s}" onclick="zoomImg(this.src)" style="cursor:pointer">${user ? `<button type="button" onclick="delMedia(${it.id},'scr',${idx})" title="Удалить скриншот" style="position:absolute;top:4px;right:4px;background:var(--red);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:12px;font-weight:bold;cursor:pointer">✕</button>` : ""}</div>`).join("")}</div>` : ""}
     ${it.tags ? `<div style="margin-bottom:10px">${it.tags.split(",").map(t=>t.trim()).filter(Boolean).map(t=>`<span class="tag-pill">#${t}</span>`).join("")}</div>` : ""}
     <p style="font-size:14px;margin-bottom:12px;white-space:pre-line">${it.desc}</p>
     <select id="rv-s"><option value="5">⭐⭐⭐⭐⭐ (5)</option><option value="4">⭐⭐⭐⭐ (4)</option><option value="3">⭐⭐⭐ (3)</option><option value="2">⭐⭐ (2)</option><option value="1">⭐ (1)</option></select>
     <input id="rv-t" placeholder="Ваш отзыв...">
-    <button class="full" onclick="requireAuth(() => addRev(${it.id}))">Оставить отзыв</button>
+    <button type="button" class="full" onclick="requireAuth(() => addRev(${it.id}))">Оставить отзыв</button>
     <div style="margin-bottom:8px">${it.revs.map(r=>`<div style="border-top:1px solid var(--border);padding:6px 0;font-size:13px"><b>${r.u}</b> ${"⭐".repeat(r.s)}<br>${r.t}</div>`).join("")}</div>
-    <button class="close" onclick="hide('m-app')">Закрыть</button>`;
+    <button type="button" class="close" onclick="hide('m-app')">Закрыть</button>`;
   show("m-app");
 }
 
