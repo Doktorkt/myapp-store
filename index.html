@@ -56,6 +56,9 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
 .tag-pill{display:inline-block;padding:3px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-size:11px;color:var(--sub);margin:0 4px 4px 0}
 .tab-active{background:var(--blue) !important;color:#ffffff !important;border:2px solid var(--accent) !important;box-shadow:0 0 10px rgba(41,121,255,0.45) !important;opacity:1 !important}
 .tab-inactive{opacity:0.65 !important}
+
+  * { -webkit-tap-highlight-color: transparent !important; }
+  button, .card, input, select, textarea { transition: none !important; }
 </style>
   <meta name="yandex-verification" content="b570c5d775f42646" />
   <meta name="google-site-verification" content="02Enl4yba_6yQQ8mJwW3kMlryf_kkiXrzjPQJvxYzuQ" />
@@ -328,16 +331,20 @@ async function loadCloudApps() {
     });
     if (!res.ok) return;
     const rows = await res.json();
-    if (Array.isArray(rows) && typeof apps !== "undefined") {
-      const ids = new Set(apps.map(a => a.id));
-      let added = 0;
-      rows.forEach(r => {
-        if (r && r.data && r.id && !ids.has(r.id)) {
-          apps.unshift(r.data);
-          added++;
+    if (Array.isArray(rows) && typeof items !== "undefined") {
+      const ids = new Set(items.map(x => String(x.id)));
+      let added = false;
+      for (const r of rows) {
+        if (r && r.data && r.data.id && !r.data.is_mod_req && !ids.has(String(r.data.id))) {
+          items.unshift(r.data);
+          ids.add(String(r.data.id));
+          added = true;
         }
-      });
-      if (added > 0 && typeof render === "function") render();
+      }
+      if (added) {
+        try { localStorage.setItem("ma_items", JSON.stringify(items)); } catch(e) {}
+        if (typeof render === "function") render();
+      }
     }
   } catch (e) {}
 }
