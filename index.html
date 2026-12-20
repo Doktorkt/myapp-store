@@ -69,7 +69,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:56)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:57)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -339,7 +339,7 @@ async function loadCloudApps() {
       const ids = new Set(items.map(x => String(x.id)));
       let added = false;
       for (const r of rows) {
-        if (r && r.data && r.data.id && !r.data.is_mod_req && !ids.has(String(r.data.id))) {
+        const _delSet = new Set(JSON.parse(localStorage.getItem('ma_del_ids') || '[]')); if (r && r.data && r.data.id && !r.data.is_mod_req && !ids.has(String(r.data.id)) && !_delSet.has(String(r.data.id))) {
           items.unshift(r.data);
           ids.add(String(r.data.id));
           added = true;
@@ -987,11 +987,22 @@ function uninstallFromDevice(pkg, title) {
     alert("Чтобы удалить «" + (title || pkg) + "» с телефона:\n\nЗажмите иконку приложения на рабочем столе → «Удалить» (или Настройки → Приложения → " + pkg + ").\n\nВ установленном клиенте My App удаление запускается в один клик.");
   } catch (e) {}
 }
-function delApp(id){
-  items = items.filter(x=>x.id!==id);
-  try { localStorage.setItem('ma_items', JSON.stringify(items)); } catch(e) {}
+async function delApp(id){
+  items = items.filter(x => String(x.id) !== String(id));
+  try {
+    localStorage.setItem('ma_items', JSON.stringify(items));
+    const delIds = JSON.parse(localStorage.getItem('ma_del_ids') || '[]');
+    if (!delIds.includes(String(id))) { delIds.push(String(id)); localStorage.setItem('ma_del_ids', JSON.stringify(delIds)); }
+  } catch(e) {}
   hide('m-app');
+  window._renderedOnce = false;
   render();
+  try {
+    await fetch(SB_URL + "/rest/v1/apps?id=eq." + encodeURIComponent(String(id)), {
+      method: "DELETE",
+      headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY }
+    });
+  } catch(e) {}
 }
 
 function render(){
