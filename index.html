@@ -69,7 +69,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:50)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:51)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -78,13 +78,13 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
 <input class="search" id="q" oninput="render()" placeholder="Поиск по названию, тегам, описанию...">
 <div id="self-card" style="display:none;background:var(--card);border:2px solid var(--accent);padding:12px;border-radius:14px;margin-bottom:12px;text-align:center;">
   <b>🚀 My App — Официальный клиент магазина</b><br>
-  <a href="./store.apk?v=1050" download="MyApp.apk" style="display:inline-block;margin-top:8px;padding:8px 16px;background:var(--accent);color:#000;border-radius:8px;font-weight:bold;text-decoration:none;">Скачать My App (APK)</a>
+  <button type="button" onclick="downloadClientApk(this)" style="display:inline-block;margin-top:8px;padding:8px 16px;background:var(--accent);color:#000;border:none;border-radius:8px;font-weight:bold;cursor:pointer">Скачать My App (APK)</button>
 </div>
 <div class="circles">
   <div class="circle"><b data-t="apps">📱 Приложения</b><div id="list-app" style="width:100%"></div></div>
   <div class="circle g"><b data-t="games">🎮 Игры</b><div id="list-game" style="width:100%"></div></div>
 </div>
-<a class="dl" href="./store.apk?v=1050" download="MyApp.apk" data-t="dl">⬇️ Скачать My App (APK)</a>
+<button type="button" class="dl" style="border:none;cursor:pointer;font-size:15px" onclick="downloadClientApk(this)" data-t="dl">⬇️ Скачать My App (APK)</button>
 <div class="modal" id="m-login"><div class="box">
   <h3 style="margin-bottom:6px;">Вход через @myapp_dmitrij_bot</h3>
   <p style="font-size:12px;color:var(--sub);margin-bottom:10px">Номер телефона подтверждается через <b>@myapp_dmitrij_bot</b> — чужой или выдуманный номер ввести невозможно.</p>
@@ -874,25 +874,63 @@ function delMedia(id, type, idx) {
   openApp(id);
 }
 
+
+function isAppDownloaded(id) {
+  try {
+    const arr = JSON.parse(localStorage.getItem("ma_dl_apps") || "[]");
+    return arr.includes(String(id));
+  } catch(e) { return false; }
+}
+function markAppDownloaded(id) {
+  try {
+    const arr = JSON.parse(localStorage.getItem("ma_dl_apps") || "[]");
+    if (!arr.includes(String(id))) {
+      arr.push(String(id));
+      localStorage.setItem("ma_dl_apps", JSON.stringify(arr));
+    }
+    setTimeout(() => openApp(id), 400);
+  } catch(e) {}
+}
+async function downloadClientApk(btn) {
+  const orig = btn ? btn.textContent : "";
+  const url = "https://doktorkt.github.io/myapp-store/store.apk?v=1051";
+  try {
+    if (btn) { btn.textContent = "⏳ Скачивание MyApp.apk..."; btn.disabled = true; }
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const blob = await res.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "MyApp.apk";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  } catch (e) {
+    window.location.href = url;
+  } finally {
+    if (btn) { btn.textContent = orig || "⬇️ Скачать My App (APK)"; btn.disabled = false; }
+  }
+}
+
 function openApp(id){
   const it = items.find(x=>x.id===id); if(!it) return;
   const avg = it.revs.length ? (it.revs.reduce((a,b)=>a+b.s,0)/it.revs.length).toFixed(1) : "0.0";
   const allScrs = it.scrs && it.scrs.length ? it.scrs : (it.scr ? [it.scr] : []);
   document.getElementById("app-detail").innerHTML = `
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
-      ${it.icon ? `<div style="position:relative"><img src="${it.icon}" onclick="zoomImg(this.src)" style="width:56px;height:56px;border-radius:14px;object-fit:cover;cursor:pointer">${user ? `<button type="button" onclick="delMedia(${it.id},'icon')" title="Удалить иконку" style="position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;font-weight:bold;cursor:pointer">✕</button>` : ""}</div>` : `<div style="width:56px;height:56px;border-radius:14px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:24px">📦</div>`}
+      ${it.icon ? `<div style="position:relative"><img src="${it.icon}" onclick="zoomImg(this.src)" style="width:56px;height:56px;border-radius:14px;object-fit:cover;cursor:pointer"></div>` : `<div style="width:56px;height:56px;border-radius:14px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:24px">📦</div>`}
       <div>
         <h3 style="margin:0">${it.title}</h3>
         <small style="color:var(--sub)">${it.author} • ⭐ ${avg} (${it.revs.length})</small><br>
-        ${it.apkName ? `<small style="color:var(--accent)">📦 ${it.apkName}${it.apkSize ? " (" + it.apkSize + ")" : ""} ${user ? `<button type="button" onclick="delMedia(${it.id},'apk')" style="background:var(--red);color:#fff;border:none;border-radius:6px;padding:1px 6px;font-size:11px;margin-left:4px;cursor:pointer">✕ файл</button>` : ""}</small>` : ""}
+        ${it.apkName ? `<small style="color:var(--accent)">📦 ${it.apkName}${it.apkSize ? " (" + it.apkSize + ")" : ""} </small>` : ""}
       </div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0">
-      <a href="${it.url}" download="${it.apkName || 'app.apk'}" style="flex:2;min-width:140px;padding:10px;background:var(--accent);color:#000;text-align:center;border-radius:8px;font-weight:bold;text-decoration:none">⬇️ Скачать APK</a>
-      ${it.pkg ? `<button type="button" onclick="uninstallFromDevice('${it.pkg}')" style="flex:1;padding:10px;background:#ff6f00;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">🗑️ С телефона</button>` : ""}
+      <a href="${it.url}" download="${it.apkName || 'app.apk'}" onclick="markAppDownloaded(${it.id})" style="flex:2;min-width:140px;padding:10px;background:var(--accent);color:#000;text-align:center;border-radius:8px;font-weight:bold;text-decoration:none">⬇️ Скачать APK</a>
+      ${(it.pkg && isAppDownloaded(it.id)) ? `<button type="button" onclick="uninstallFromDevice('${it.pkg}', '${it.title}')" style="flex:1;padding:10px;background:#ff6f00;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">🗑️ С телефона</button>` : ""}
       <button type="button" onclick="requireAuth(() => delApp(${it.id}))" style="flex:1;padding:10px;background:var(--red);color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">✕ Из каталога</button>
     </div>
-    ${allScrs.length ? `<div class="screens">${allScrs.map((s,idx)=>`<div style="position:relative;flex-shrink:0"><img src="${s}" onclick="zoomImg(this.src)" style="cursor:pointer">${user ? `<button type="button" onclick="delMedia(${it.id},'scr',${idx})" title="Удалить скриншот" style="position:absolute;top:4px;right:4px;background:var(--red);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:12px;font-weight:bold;cursor:pointer">✕</button>` : ""}</div>`).join("")}</div>` : ""}
+    ${allScrs.length ? `<div class="screens">${allScrs.map((s,idx)=>`<div style="position:relative;flex-shrink:0"><img src="${s}" onclick="zoomImg(this.src)" style="cursor:pointer"></div>`).join("")}</div>` : ""}
     ${it.tags ? `<div style="margin-bottom:10px">${it.tags.split(",").map(t=>t.trim()).filter(Boolean).map(t=>`<span class="tag-pill">#${t}</span>`).join("")}</div>` : ""}
     <p style="font-size:14px;margin-bottom:12px;white-space:pre-line">${it.desc}</p>
     <select id="rv-s"><option value="5">⭐⭐⭐⭐⭐ (5)</option><option value="4">⭐⭐⭐⭐ (4)</option><option value="3">⭐⭐⭐ (3)</option><option value="2">⭐⭐ (2)</option><option value="1">⭐ (1)</option></select>
@@ -910,8 +948,7 @@ function addRev(id){
   openApp(id);
 }
 
-function uninstallFromDevice(pkg) {
-  if (!pkg) return alert("Для этого приложения автор не указал имя пакета (com.example.app), поэтому удалить его можно только через Настройки телефона.");
+function uninstallFromDevice(pkg, title) {
   try {
     if (window.Android && typeof window.Android.uninstallApp === "function") {
       return window.Android.uninstallApp(pkg);
@@ -919,10 +956,8 @@ function uninstallFromDevice(pkg) {
     if (window.AppInterface && typeof window.AppInterface.uninstallApp === "function") {
       return window.AppInterface.uninstallApp(pkg);
     }
-    window.location.href = "intent:#Intent;action=android.intent.action.DELETE;data=package:" + encodeURIComponent(pkg) + ";end";
-  } catch (e) {
-    alert("Не удалось вызвать системное удаление: " + e.message);
-  }
+    alert("Чтобы удалить «" + (title || pkg) + "» с телефона:\n\nЗажмите иконку приложения на рабочем столе → «Удалить» (или Настройки → Приложения → " + pkg + ").\n\nВ установленном клиенте My App удаление запускается в один клик.");
+  } catch (e) {}
 }
 function delApp(id){
   items = items.filter(x=>x.id!==id);
