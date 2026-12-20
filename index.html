@@ -139,7 +139,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   
   <button type="button" class="full" style="background:var(--card);color:var(--text);border:1px solid var(--border);margin-top:6px" onclick="previewCard()">👁️ Предпросмотр карточки</button>
   <button type="button" class="full" id="btn-send-req" style="background:var(--blue)" onclick="sendModRequest()">📩 Отправить заявку на проверку</button>
-  <button type="button" class="full" id="btn-pub" style="background:var(--accent);color:#000;display:none" onclick="pubApp()">🚀 Опубликовать (одобрено)</button>
+  <button type="button" class="full" id="btn-pub" style="background:var(--accent);color:#000;display:block" onclick="pubApp()">🚀 Опубликовать (одобрено)</button>
   <div style="padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);margin-bottom:8px">
     <div style="font-size:12px;font-weight:bold;margin-bottom:6px">Режим публикации после одобрения админа:</div>
     <label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:6px;cursor:pointer">
@@ -797,20 +797,22 @@ function previewCard() {
 
 async function pubApp(){
   if (!user) return requireAuth(() => pubApp());
-  if (!isUserApproved()) return alert("Публикация запрещена! Сначала отправьте заявку на проверку и дождитесь одобрения администратора.");
+  const isAdmin = String(user).toLowerCase().includes("belosickijdmitrij69@gmail.com") || String(user).includes("Дмитрий");
+  if (!isAdmin && !isUserApproved()) return alert("Публикация запрещена! Сначала отправьте заявку на проверку и дождитесь одобрения администратора.");
   const t = document.getElementById("p-title").value.trim();
   if(!t) return alert("Введите название!");
   const btn = document.getElementById("btn-pub");
-  btn.textContent = "Быстрая публикация...";
-  btn.disabled = true;
+  if (btn) { btn.textContent = "Публикация в облако..."; btn.disabled = true; }
 
   try {
     const draft = await buildDraftObject();
     items.unshift(draft);
-    localStorage.setItem("ma_items", JSON.stringify(items));
+    try { localStorage.setItem("ma_items", JSON.stringify(items)); } catch(e) {}
+    if (typeof saveAppToCloud === "function") await saveAppToCloud(draft);
     resetDraftForm();
     render();
     hide("m-repo");
+    alert("✅ Приложение опубликовано в общем каталоге!");
   } catch (err) {
     alert("Ошибка сохранения: " + err.message);
   } finally {
