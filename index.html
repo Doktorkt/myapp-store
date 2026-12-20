@@ -460,13 +460,42 @@ async function verifyTgBotLogin() {
   render();
   if (pendingAction) { const fn = pendingAction; pendingAction = null; fn(); }
 }
-function sendReqToTgBot() {
+async function sendReqToTgBot() {
   const titleEl = document.getElementById("p-title");
   const title = titleEl ? titleEl.value.trim() : "";
   if (!title) return alert("Сначала укажите название приложения!");
+  const desc = (document.getElementById("p-desc")?.value || "").trim();
+  const pkg = (document.getElementById("p-pkg")?.value || "").trim();
+  const apkUrl = (document.getElementById("p-apk-url")?.value || document.getElementById("p-url")?.value || "").trim();
+
   currentReqId = "req_" + Date.now().toString(36).toUpperCase();
   isReqApproved = false;
   setPubButtonsLocked(true);
+
+  try {
+    await fetch(SB_URL + "/rest/v1/apps", {
+      method: "POST",
+      headers: {
+        "apikey": SB_KEY,
+        "Authorization": "Bearer " + SB_KEY,
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates"
+      },
+      body: JSON.stringify({
+        id: "mod_" + currentReqId,
+        data: {
+          is_mod_req: true,
+          req_id: currentReqId,
+          title: title,
+          pkg: pkg,
+          apk_url: apkUrl,
+          desc: desc,
+          author: user || "Гость"
+        }
+      })
+    });
+  } catch (e) {}
+
   const url = "tg://resolve?domain=" + BOT_USER + "&start=" + currentReqId;
   window.open(url, "_blank");
 }
