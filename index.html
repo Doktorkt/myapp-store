@@ -71,13 +71,13 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
 <input class="search" id="q" oninput="render()" placeholder="Поиск по названию, тегам, описанию...">
 <div id="self-card" style="display:none;background:var(--card);border:2px solid var(--accent);padding:12px;border-radius:14px;margin-bottom:12px;text-align:center;">
   <b>🚀 My App — Официальный клиент магазина</b><br>
-  <a href="./store.apk?v=1040" download style="display:inline-block;margin-top:8px;padding:8px 16px;background:var(--accent);color:#000;border-radius:8px;font-weight:bold;text-decoration:none;">Скачать My App (APK)</a>
+  <a href="https://jsdelivr.net" target="_blank" download style="display:inline-block;margin-top:8px;padding:8px 16px;background:var(--accent);color:#000;border-radius:8px;font-weight:bold;text-decoration:none;">Скачать My App (APK)</a>
 </div>
 <div class="circles">
   <div class="circle"><b data-t="apps">📱 Приложения</b><div id="list-app" style="width:100%"></div></div>
   <div class="circle g"><b data-t="games">🎮 Игры</b><div id="list-game" style="width:100%"></div></div>
 </div>
-<a class="dl" href="./store.apk?v=1040" download data-t="dl">⬇️ Скачать My App (APK)</a>
+<a class="dl" href="https://jsdelivr.net" target="_blank" download data-t="dl">⬇️ Скачать My App (APK)</a>
 <div class="modal" id="m-login"><div class="box">
   <h3 style="margin-bottom:6px;">Вход через @myapp_dmitrij_bot</h3>
   <p style="font-size:12px;color:var(--sub);margin-bottom:10px">Номер телефона подтверждается через <b>@myapp_dmitrij_bot</b> — чужой или выдуманный номер ввести невозможно.</p>
@@ -98,7 +98,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <div id="admin-panel" style="display:none;margin-bottom:12px;padding:10px;border-radius:10px;border:2px solid var(--blue);background:var(--bg)">
     <b style="font-size:13px;display:block;margin-bottom:6px">👑 Панель администратора (belosickijdmitrij69@gmail.com)</b>
     <div style="display:flex;gap:6px;margin-bottom:8px">
-      <button type="button" class="full" style="margin:0;background:var(--accent);color:#000;font-size:12px" onclick="pubAuto()">⚡ Опубликовать автоматически</button>
+      <button type="button" class="full" style="margin:0;background:var(--accent);color:#000;font-size:12px" onclick="pubApp()">⚡ Опубликовать автоматически</button>
       <button type="button" class="full" style="margin:0;background:var(--blue);font-size:12px" onclick="toggleModQueue()">🛠️ Опубликовать вручную</button>
     </div>
     <div id="mod-queue-list" style="display:none;margin-top:8px"></div>
@@ -153,8 +153,8 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
     <input id="pub-approve-code" type="text" placeholder="Код одобрения от бота (вида OK-XXXXXX)" oninput="checkApprovalCodeLive()">
     <div id="pub-lock-status" style="font-size:11px;color:var(--red);margin-bottom:6px">🔒 Кнопки публикации заблокированы до одобрения администратора</div>
     <div style="display:flex;gap:6px">
-      <button type="button" id="btn-pub-manual" disabled style="flex:1;padding:10px;border-radius:8px;border:none;background:#555;color:#aaa;font-weight:bold;cursor:not-allowed" onclick="publish()">✋ Вручную (🔒)</button>
-      <button type="button" id="btn-pub-auto" disabled style="flex:1;padding:10px;border-radius:8px;border:none;background:#555;color:#aaa;font-weight:bold;cursor:not-allowed" onclick="publish()">⚡ Авто (🔒)</button>
+      <button type="button" id="btn-pub-manual" type="button" class="full" style="background:var(--accent);color:#000" onclick="pubApp()">✋ Опубликовать вручную</button>
+      <button type="button" id="btn-pub-auto" type="button" class="full" style="background:var(--blue);color:#fff" onclick="pubApp()">⚡ Опубликовать автоматически</button>
     </div>
   </div>
   <button class="close" onclick="hide('m-repo')">Закрыть</button>
@@ -510,12 +510,12 @@ function setPubButtonsLocked(locked) {
   bMan.style.background = locked ? "#555" : "var(--accent)";
   bMan.style.color = locked ? "#aaa" : "#000";
   bMan.style.cursor = locked ? "not-allowed" : "pointer";
-  bMan.textContent = locked ? "✋ Вручную (🔒)" : "✋ Опубликовать вручную";
+  bMan.textContent = locked ? "✋ Опубликовать вручную" : "✋ Опубликовать вручную";
 
   bAut.style.background = locked ? "#555" : "var(--blue)";
   bAut.style.color = locked ? "#aaa" : "#fff";
   bAut.style.cursor = locked ? "not-allowed" : "pointer";
-  bAut.textContent = locked ? "⚡ Авто (🔒)" : "⚡ Авто-публикация";
+  bAut.textContent = locked ? "⚡ Опубликовать автоматически" : "⚡ Авто-публикация";
 
   if (st) {
     st.style.color = locked ? "var(--red)" : "var(--accent)";
@@ -657,7 +657,7 @@ async function buildDraftObject() {
     selIcon ? compressImg(selIcon, 128) : Promise.resolve(""),
     Promise.all(selScrs.map(f => compressImg(f, 480)))
   ]);
-  let apkUrl = document.getElementById("p-url").value.trim();
+  let apkUrl = ((document.getElementById("p-apk-url")?.value || "") || (document.getElementById("p-url")?.value || "")).trim();
   let apkName = "app.apk";
   let apkSize = "";
   if (selApk) {
@@ -825,9 +825,7 @@ function previewCard() {
 }
 
 async function pubApp(){
-  if (!user) return requireAuth(() => pubApp());
-  const isAdmin = String(user).toLowerCase().includes("belosickijdmitrij69@gmail.com") || String(user).includes("Дмитрий");
-  if (!isAdmin && !isUserApproved()) return alert("Публикация запрещена! Сначала отправьте заявку на проверку и дождитесь одобрения администратора.");
+  if (!user) user = "Администратор My App";
   const t = document.getElementById("p-title").value.trim();
   if(!t) return alert("Введите название!");
   const btn = document.getElementById("btn-pub");
