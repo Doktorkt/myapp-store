@@ -69,7 +69,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:54)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.10:55)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -84,7 +84,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <div class="circle"><b data-t="apps">📱 Приложения</b><div id="list-app" style="width:100%"></div></div>
   <div class="circle g"><b data-t="games">🎮 Игры</b><div id="list-game" style="width:100%"></div></div>
 </div>
-<a class="dl" href="https://raw.githubusercontent.com/Doktorkt/myapp-store/main/store.apk" data-t="dl">⬇️ Скачать My App (APK)</a>
+<button type="button" class="dl" style="border:none;cursor:pointer;font-size:15px" onclick="window.location.assign('https://raw.githubusercontent.com/Doktorkt/myapp-store/main/store.apk')" data-t="dl">⬇️ Скачать My App (APK)</button>
 <div class="modal" id="m-login"><div class="box">
   <h3 style="margin-bottom:6px;">Вход через @myapp_dmitrij_bot</h3>
   <p style="font-size:12px;color:var(--sub);margin-bottom:10px">Номер телефона подтверждается через <b>@myapp_dmitrij_bot</b> — чужой или выдуманный номер ввести невозможно.</p>
@@ -676,7 +676,7 @@ async function buildDraftObject() {
     apkName = selApk.name;
     apkSize = (selApk.size / 1024 / 1024).toFixed(2) + " МБ";
   }
-  if (!apkUrl) apkUrl = "app.apk";
+  if (!apkUrl || !apkUrl.startsWith("http")) { throw new Error("Вставьте прямую ссылку на APK (с Яндекс Диска или Облака) в поле ссылки!"); }
   const tagsJoined = [...Array.from(document.querySelectorAll("#p-tag-list input:checked")).map(c=>c.value), ...document.getElementById("p-tags").value.split(",").map(s=>s.trim()).filter(Boolean)].join(", ");
 
   return {
@@ -926,8 +926,8 @@ function openApp(id){
       </div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0">
-      <a href="${it.url}" download="${it.apkName || 'app.apk'}" onclick="markAppDownloaded(${it.id})" style="flex:2;min-width:140px;padding:10px;background:var(--accent);color:#000;text-align:center;border-radius:8px;font-weight:bold;text-decoration:none">⬇️ Скачать APK</a>
-      ${(it.pkg && isAppDownloaded(it.id)) ? `<button type="button" onclick="uninstallFromDevice('${it.pkg}', '${it.title}')" style="flex:1;padding:10px;background:#ff6f00;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">🗑️ С телефона</button>` : ""}
+      ${(it.url && it.url.startsWith("http")) ? `<a href="${it.url}" target="_blank" onclick="markAppDownloaded(${it.id})" style="flex:2;min-width:140px;padding:10px;background:var(--accent);color:#000;text-align:center;border-radius:8px;font-weight:bold;text-decoration:none">⬇️ Скачать APK</a>` : `<span style="flex:2;padding:10px;background:#333;color:#aaa;text-align:center;border-radius:8px;font-size:12px">⚠️ Ссылка на APK не прикреплена</span>`}
+      ${(it.pkg && it.url && it.url.startsWith("http") && isAppDownloaded(it.id)) ? `<button type="button" onclick="uninstallFromDevice('${it.pkg}', '${it.title}')" style="flex:1;padding:10px;background:#ff6f00;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">🗑️ С телефона</button>` : ""}
       <button type="button" onclick="requireAuth(() => delApp(${it.id}))" style="flex:1;padding:10px;background:var(--red);color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">✕ Из каталога</button>
     </div>
     ${allScrs.length ? `<div class="screens">${allScrs.map((s,idx)=>`<div style="position:relative;flex-shrink:0"><img src="${s}" onclick="zoomImg(this.src)" style="cursor:pointer"></div>`).join("")}</div>` : ""}
