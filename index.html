@@ -69,7 +69,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:12)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:13)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -864,11 +864,7 @@ function render(force){
   if (!force && window._lastRenderSig === _sig) return;
   window._lastRenderSig = _sig;
 
-  const _sig2 = items.map(x=>x.id+":"+x.title).join("|")+"|"+tab+"|"+(document.getElementById("q")?.value||"")+"|"+user+"|"+isAdmin();
-  if (!force && window._lastRenderSig === _sig) return;
-  window._lastRenderSig = _sig;
-  if (anyOpen && !force) return;
-  if (anyOpen && !force) return;
+  
   if (anyOpen && window._renderedOnce) return;
   window._renderedOnce = true;
   document.getElementById('btn-user').textContent = user || 'Войти';
@@ -898,7 +894,7 @@ if (!localStorage.getItem("ma_clean_1059")) {
 loadAuthForever();
 render();
 
-(function(){const g=document.getElementById("grid");if(g){const d=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");Object.defineProperty(g,"innerHTML",{set(v){if(this._lastGridHtml===v)return;this._lastGridHtml=v;d.set.call(this,v);},get(){return d.get.call(this);}});}})();
+(function(){const g=[document.getElementById("list-app"),document.getElementById("list-game")].forEach(g=>{if(g){const d=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");Object.defineProperty(g,"innerHTML",{set(v){if(this._lastGridHtml===v)return;this._lastGridHtml=v;d.set.call(this,v);},get(){return d.get.call(this);}});}});if(false);if(g){const d=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");Object.defineProperty(g,"innerHTML",{set(v){if(this._lastGridHtml===v)return;this._lastGridHtml=v;d.set.call(this,v);},get(){return d.get.call(this);}});}})();
 </script>
 </body>
 </html>
