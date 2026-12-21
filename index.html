@@ -71,7 +71,7 @@ html,body{background-color:#121213!important;color-scheme:dark!important;-webkit
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:21)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:22)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -898,15 +898,7 @@ render();
 
 (function(){const g=[document.getElementById("list-app"),document.getElementById("list-game")].forEach(g=>{if(g){const d=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");Object.defineProperty(g,"innerHTML",{set(v){if(this._lastGridHtml===v)return;this._lastGridHtml=v;d.set.call(this,v);},get(){return d.get.call(this);}});}});if(false);if(g){const d=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");Object.defineProperty(g,"innerHTML",{set(v){if(this._lastGridHtml===v)return;this._lastGridHtml=v;d.set.call(this,v);},get(){return d.get.call(this);}});}})();
 
-const _origRender = render;
-window.render = function(force) {
-  if (window._rafPending && !force) return;
-  window._rafPending = true;
-  requestAnimationFrame(() => {
-    window._rafPending = false;
-    _origRender(force);
-  });
-};
+
 
 </script>
 </body>
