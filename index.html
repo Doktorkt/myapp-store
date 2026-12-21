@@ -863,19 +863,12 @@ function render(force){
   const _sig = items.map(x=>x.id+":"+x.title).join("|")+"|"+tab+"|"+(document.getElementById("q")?.value||"")+"|"+user+"|"+isAdmin();
   if (!force && window._lastRenderSig === _sig) return;
   window._lastRenderSig = _sig;
-  const _sig = items.map(x=>x.id+":"+x.title).join("|")+"|"+tab+"|"+(document.getElementById("q")?.value||"")+"|"+user+"|"+isAdmin();
+
+  const _sig2 = items.map(x=>x.id+":"+x.title).join("|")+"|"+tab+"|"+(document.getElementById("q")?.value||"")+"|"+user+"|"+isAdmin();
   if (!force && window._lastRenderSig === _sig) return;
   window._lastRenderSig = _sig;
-  const anyOpen = Array.from(document.querySelectorAll('.modal')).some(m => m.style.display === 'flex');
   if (anyOpen && !force) return;
-  const _sig = items.map(x=>x.id+":"+x.title).join("|")+"|"+tab+"|"+(document.getElementById("q")?.value||"")+"|"+user+"|"+isAdmin();
-  if (!force && window._lastRenderSig === _sig) return;
-  window._lastRenderSig = _sig;
-  const anyOpen = Array.from(document.querySelectorAll('.modal')).some(m => m.style.display === 'flex');
   if (anyOpen && !force) return;
-  const _sig = JSON.stringify({items, tab, q: (document.getElementById('q')?.value || ''), user, adm: isAdmin()});
-  if (!force && window._lastRenderSig === _sig) return;
-  window._lastRenderSig = _sig;
   if (anyOpen && window._renderedOnce) return;
   window._renderedOnce = true;
   document.getElementById('btn-user').textContent = user || 'Войти';
