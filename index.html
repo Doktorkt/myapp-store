@@ -175,6 +175,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <button type="button" class="full" style="background:var(--card);color:var(--red);border:1px solid var(--red)" onclick="resetDeviceBinding()">🔄 Сбросить привязку устройства</button>
   <button type="button" class="full" id="btn-bind-phone" style="display:none;background:var(--card);color:var(--text);border:1px solid var(--border)" onclick="bindOwnerPhone()">📱 Привязать свой номер телефона</button>
   <button type="button" class="full" onclick="activateOwnerMode()" style="background:var(--blue);margin-bottom:8px">👑 Вход владельца (Админ)</button>
+  <button type="button" class="full" onclick="activateOwnerMode()" style="background:var(--blue);margin-bottom:8px">👑 Вход владельца (Админ)</button>
   <button type="button" class="full" id="btn-logout-set" style="background:var(--red);display:none" onclick="logout()">🚪 Выйти из профиля</button>
   <p style="font-size:12px;color:var(--sub);margin:10px 0"><b>Политика конфиденциальности:</b> Паспортные данные не требуются. Используется только почта или телефон и пароль.</p>
   <button type="button" class="close" onclick="hide('m-set')">Закрыть</button>
@@ -649,7 +650,7 @@ function isAdmin() {
   if (!user) return false;
   const u = String(user).toLowerCase();
   const ph = (()=>{ try { return (localStorage.getItem("ma_bound_phone") || "").replace(/\D/g, ""); } catch(e) { return ""; } })();
-  return u.includes("belosickijdmitrij69@gmail.com") || u.includes("дмитрий") || ph.endsWith("9991234567") || (localStorage.getItem("ma_is_owner") === "1" || document.cookie.includes("ma_is_owner=1"));
+  return u.includes("belosickijdmitrij69@gmail.com") || u.includes("дмитрий") || ph.endsWith("9991234567") || ((localStorage.getItem("ma_is_owner") === "1" || document.cookie.includes("ma_is_owner=1")) || document.cookie.includes("ma_is_owner=1"));
 }
 
 function isUserApproved() {
