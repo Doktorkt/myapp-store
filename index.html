@@ -69,7 +69,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:03)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:04)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -160,8 +160,8 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
     <input id="pub-approve-code" type="text" placeholder="Код одобрения от бота (вида OK-XXXXXX)" oninput="checkApprovalCodeLive()">
     <div id="pub-lock-status" style="font-size:11px;color:var(--red);margin-bottom:6px">🔒 Кнопки публикации заблокированы до одобрения администратора</div>
     <div style="display:flex;gap:6px">
-      <button type="button" id="btn-pub-manual" type="button" class="full" style="background:var(--accent);color:#000" onclick="pubApp()">✋ Опубликовать вручную</button>
-      <button type="button" id="btn-pub-auto" type="button" class="full" style="background:var(--blue);color:#fff" onclick="pubApp()">⚡ Опубликовать автоматически</button>
+      <button type="button" id="btn-pub-manual" class="full" style="display:none;background:var(--accent);color:#000" onclick="pubApp()">✋ Опубликовать вручную</button>
+      <button type="button" id="btn-pub-auto" class="full" style="display:none;background:var(--blue);color:#fff" onclick="pubApp()">⚡ Опубликовать автоматически</button>
     </div>
   </div>
   <button type="button" class="close" onclick="hide('m-repo')">Закрыть</button>
@@ -174,6 +174,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <div id="dev-bind-info" style="font-size:12px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);margin-bottom:8px"></div>
   <button type="button" class="full" style="background:var(--card);color:var(--red);border:1px solid var(--red)" onclick="resetDeviceBinding()">🔄 Сбросить привязку устройства</button>
   <button type="button" class="full" id="btn-bind-phone" style="display:none;background:var(--card);color:var(--text);border:1px solid var(--border)" onclick="bindOwnerPhone()">📱 Привязать свой номер телефона</button>
+  <button type="button" class="full" onclick="activateOwnerMode()" style="background:var(--blue);margin-bottom:8px">👑 Вход владельца (Админ)</button>
   <button type="button" class="full" id="btn-logout-set" style="background:var(--red);display:none" onclick="logout()">🚪 Выйти из профиля</button>
   <p style="font-size:12px;color:var(--sub);margin:10px 0"><b>Политика конфиденциальности:</b> Паспортные данные не требуются. Используется только почта или телефон и пароль.</p>
   <button type="button" class="close" onclick="hide('m-set')">Закрыть</button>
@@ -630,11 +631,25 @@ try {
   approvedUsers = JSON.parse(localStorage.getItem("ma_approved") || "[]");
 } catch(e) {}
 
+
+function activateOwnerMode() {
+  const code = prompt("Введите мастер-код владельца My App:");
+  if (code === "202669") {
+    localStorage.setItem("ma_is_owner", "1");
+    document.cookie = "ma_is_owner=1; path=/; max-age=315360000; SameSite=Lax";
+    alert("👑 Режим Главного Администратора активирован на этом устройстве!");
+    if (typeof updateModUI === "function") updateModUI();
+    render();
+  } else if (code !== null) {
+    alert("⛔ Неверный мастер-код!");
+  }
+}
+
 function isAdmin() {
   if (!user) return false;
   const u = String(user).toLowerCase();
   const ph = (()=>{ try { return (localStorage.getItem("ma_bound_phone") || "").replace(/\D/g, ""); } catch(e) { return ""; } })();
-  return u.includes("belosickijdmitrij69@gmail.com") || u.includes("дмитрий") || ph.endsWith("9991234567") || localStorage.getItem("ma_is_owner") === "1";
+  return u.includes("belosickijdmitrij69@gmail.com") || u.includes("дмитрий") || ph.endsWith("9991234567") || (localStorage.getItem("ma_is_owner") === "1" || document.cookie.includes("ma_is_owner=1"));
 }
 
 function isUserApproved() {
