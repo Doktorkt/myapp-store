@@ -69,7 +69,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:02)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:03)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -460,7 +460,7 @@ async function computeBotOtp(cleanPhone, slotOffset) {
   return String(100000 + (num % 900000));
 }
 
-async async function verifyTgBotLogin() {
+async function verifyTgBotLogin() {
   const rawPhone = document.getElementById("l-phone").value.trim();
   const codeVal = document.getElementById("l-pin").value.trim();
   const err = validatePhoneStrict(rawPhone);
