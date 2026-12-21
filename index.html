@@ -40,7 +40,7 @@ body{background:var(--bg);color:var(--text);padding:12px 12px 24px}
 .btn{flex:1;padding:10px 6px;border-radius:10px;background:var(--card);color:var(--text);border:1px solid var(--border);font-size:13px;font-weight:bold;text-align:center;cursor:pointer}
 .search{width:100%;padding:11px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);margin-bottom:14px}
 .circles{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px}
-.circle{min-width:82vw;height:82vw;max-width:340px;max-height:340px;border-radius:50%;background:var(--card);border:3px solid var(--blue);display:flex;flex-direction:column;align-items:center;padding:24px;overflow-y:auto;flex-shrink:0}
+.circle{min-width:82vw;height:82vw;max-width:340px;max-height:340px;border-radius:38px;will-change:scroll-position;background:var(--card);border:3px solid var(--blue);display:flex;flex-direction:column;align-items:center;padding:24px;overflow-y:auto;flex-shrink:0}
 .circle.g{border-color:var(--accent)}
 .chip{display:block;width:100%;padding:8px 12px;margin-top:8px;background:var(--bg);border:1px solid var(--border);border-radius:20px;color:var(--text);text-align:center;font-size:13px;cursor:pointer}
 .dl{display:block;width:100%;margin:14px 0;padding:14px;border-radius:14px;background:var(--accent);color:#000;text-align:center;font-weight:bold;text-decoration:none}
@@ -69,7 +69,7 @@ html,body{background:#121213!important;min-height:100vh}</style>
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:18)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:19)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -603,19 +603,19 @@ function renderDraftFiles() {
     <div style="display:inline-flex;align-items:center;gap:8px;background:var(--bg);padding:4px 8px;border-radius:10px;border:1px solid var(--border)">
       <img src="${URL.createObjectURL(selIcon)}" onclick="zoomImg(this.src)" style="width:40px;height:40px;border-radius:8px;object-fit:cover;cursor:pointer">
       <span style="font-size:12px;color:var(--sub)">${selIcon.name}</span>
-      <button type="button" onclick="selIcon=null;renderDraftFiles()" style="background:var(--red);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-weight:bold;cursor:pointer">✕</button>
+      <button type="button" onclick="selIcon=null;renderDraftFiles()" style="background:var(--red);color:#fff;border:none;border-radius:38px;will-change:scroll-position;width:22px;height:22px;font-weight:bold;cursor:pointer">✕</button>
     </div>` : "";
 
   document.getElementById("prev-scrs").innerHTML = selScrs.map((f, idx) => `
     <div style="position:relative;flex-shrink:0">
       <img src="${URL.createObjectURL(f)}" onclick="zoomImg(this.src)" style="height:90px;border-radius:8px;border:1px solid var(--border);display:block;cursor:pointer">
-      <button type="button" onclick="selScrs.splice(${idx},1);renderDraftFiles()" style="position:absolute;top:4px;right:4px;background:var(--red);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:12px;font-weight:bold;cursor:pointer">✕</button>
+      <button type="button" onclick="selScrs.splice(${idx},1);renderDraftFiles()" style="position:absolute;top:4px;right:4px;background:var(--red);color:#fff;border:none;border-radius:38px;will-change:scroll-position;width:22px;height:22px;font-size:12px;font-weight:bold;cursor:pointer">✕</button>
     </div>`).join("");
 
   document.getElementById("prev-apk").innerHTML = selApk ? `
     <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg);padding:6px 10px;border-radius:8px;border:1px solid var(--border)">
       <span>📦 <b>${selApk.name}</b> (${(selApk.size/1024/1024).toFixed(2)} МБ)</span>
-      <button type="button" onclick="selApk=null;renderDraftFiles()" style="background:var(--red);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-weight:bold;margin-left:8px;cursor:pointer">✕</button>
+      <button type="button" onclick="selApk=null;renderDraftFiles()" style="background:var(--red);color:#fff;border:none;border-radius:38px;will-change:scroll-position;width:22px;height:22px;font-weight:bold;margin-left:8px;cursor:pointer">✕</button>
     </div>` : "";
 }
 
