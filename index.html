@@ -69,7 +69,7 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:06)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:07)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -857,8 +857,12 @@ async function delApp(id){
   } catch(e) {}
 }
 
-function render(){
+function render(force){
   const anyOpen = Array.from(document.querySelectorAll('.modal')).some(m => m.style.display === 'flex');
+  if (anyOpen && !force) return;
+  const _sig = JSON.stringify({items, tab, q: (document.getElementById('q')?.value || ''), user, adm: isAdmin()});
+  if (!force && window._lastRenderSig === _sig) return;
+  window._lastRenderSig = _sig;
   if (anyOpen && window._renderedOnce) return;
   window._renderedOnce = true;
   document.getElementById('btn-user').textContent = user || 'Войти';
