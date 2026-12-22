@@ -73,7 +73,7 @@ html{background:#121213!important}body{opacity:1!important}
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:29)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:30)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -905,10 +905,33 @@ render();
 
 
 
-document.addEventListener("click", function(e) {
+document.addEventListener("click", async function(e) {
   const a = e.target.closest("a.dl");
   if (!a || !a.href) return;
-  a.removeAttribute("target");
+  if (a.href.includes("https://githubusercontent.com") || a.href.endsWith(".apk")) {
+    e.preventDefault();
+    const origText = a.textContent;
+    a.textContent = "⏳ Загрузка APK...";
+    a.style.pointerEvents = "none";
+    try {
+      const resp = await fetch(a.href);
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const blob = await resp.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const tmp = document.createElement("a");
+      tmp.href = blobUrl;
+      tmp.download = a.getAttribute("download") || "MyApp.apk";
+      document.body.appendChild(tmp);
+      tmp.click();
+      tmp.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+    } catch (err) {
+      window.location.href = a.href;
+    } finally {
+      a.textContent = origText;
+      a.style.pointerEvents = "";
+    }
+  }
 });
 
 </script>
