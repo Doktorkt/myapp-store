@@ -73,7 +73,7 @@ html{background:#121213!important}body{opacity:1!important}
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:26)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:27)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -896,22 +896,7 @@ if (!localStorage.getItem("ma_clean_1059")) {
   localStorage.setItem("ma_clean_1059", "1");
 }
 
-(function(){
-  ["list-app", "list-game"].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el || el._hooked) return;
-    el._hooked = true;
-    const d = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
-    Object.defineProperty(el, "innerHTML", {
-      set(v) {
-        if (this._lastGridHtml === v) return;
-        this._lastGridHtml = v;
-        d.set.call(this, v);
-      },
-      get() { return d.get.call(this); }
-    });
-  });
-})();
+
 loadAuthForever();
 render();
 
