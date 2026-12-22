@@ -65,13 +65,15 @@ input,textarea,select{width:100%;padding:9px;margin-bottom:8px;border-radius:8px
   .modal, .box, .circle, .btn, .chip { will-change: auto !important; backface-visibility: hidden !important; }
 html,body{background:#121213!important;min-height:100vh}
 html,body{background-color:#121213!important;color-scheme:dark!important;-webkit-tap-highlight-color:transparent!important}
+
+html{background:#121213!important}body{opacity:0;transition:opacity 0.12s ease-out}body.ready{opacity:1!important}
 </style>
   <meta name="yandex-verification" content="b570c5d775f42646" />
   <meta name="google-site-verification" content="02Enl4yba_6yQQ8mJwW3kMlryf_kkiXrzjPQJvxYzuQ" />
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:23)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:24)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -262,7 +264,9 @@ function bindOwnerPhone() {
   const cleanPhone = "+7" + d.slice(1);
   try { localStorage.setItem("ma_bound_phone", cleanPhone); } catch(e) {}
   alert("✅ Номер " + cleanPhone + " строго привязан к вашему аккаунту и устройству " + DEVICE_ID + "!");
-  render();
+  render();document.body.classList.add('ready');
+setTimeout(()=>document.body.classList.add('ready'), 350);
+
 }
 function resetDeviceBinding() {
   if (!confirm("Сбросить привязку почты и телефона к этому устройству?")) return;
@@ -896,7 +900,21 @@ if (!localStorage.getItem("ma_clean_1059")) {
 loadAuthForever();
 render();
 
-(function(){const g=[document.getElementById("list-app"),document.getElementById("list-game")].forEach(g=>{if(g){const d=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");Object.defineProperty(g,"innerHTML",{set(v){if(this._lastGridHtml===v)return;this._lastGridHtml=v;d.set.call(this,v);},get(){return d.get.call(this);}});}});if(false);if(g){const d=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");Object.defineProperty(g,"innerHTML",{set(v){if(this._lastGridHtml===v)return;this._lastGridHtml=v;d.set.call(this,v);},get(){return d.get.call(this);}});}})();
+(function(){
+  ["list-app", "list-game"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const d = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
+    Object.defineProperty(el, "innerHTML", {
+      set(v) {
+        if (this._lastGridHtml === v) return;
+        this._lastGridHtml = v;
+        d.set.call(this, v);
+      },
+      get() { return d.get.call(this); }
+    });
+  });
+})();
 
 
 
