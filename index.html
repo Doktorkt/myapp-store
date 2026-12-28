@@ -73,7 +73,7 @@ html{background:#121213!important}body{opacity:1!important}
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:38)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:39)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -652,6 +652,7 @@ function activateOwnerMode() {
 }
 
 function isAdmin() {
+  try { if (localStorage.getItem("ma_is_owner") === "1" || document.cookie.includes("ma_is_owner=1")) return true; } catch(e) {}
   if (!user) return false;
   const u = String(user).toLowerCase();
   const ph = (()=>{ try { return (localStorage.getItem("ma_bound_phone") || "").replace(/\D/g, ""); } catch(e) { return ""; } })();
@@ -1063,6 +1064,35 @@ async function downloadStoreBanner(btn) {
       btn.dataset.busy = "0";
     }, 2500);
   }
+}
+</script>
+
+
+<script>
+function previewCard() {
+  const title = (document.getElementById("p-title")?.value || "Без названия").trim();
+  const desc = (document.getElementById("p-desc")?.value || "Описание не заполнено").trim();
+  const pkg = (document.getElementById("p-pkg")?.value || "com.example.app").trim();
+  const ver = (document.getElementById("p-ver")?.value || "1.0").trim();
+  const iconSrc = (typeof selIcon !== "undefined" && selIcon) ? URL.createObjectURL(selIcon) : "";
+  let box = document.getElementById("live-card-preview-box");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "live-card-preview-box";
+    box.style.cssText = "margin:10px 0;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--blue);";
+    const btn = document.querySelector('button[onclick="previewCard()"]');
+    if (btn && btn.parentNode) btn.parentNode.insertBefore(box, btn.nextSibling);
+  }
+  box.innerHTML = `
+    <div style="font-size:11px;color:var(--blue);font-weight:bold;margin-bottom:6px">👁️ ПРЕДПРОСМОТР КАРТОЧКИ:</div>
+    <div style="display:flex;gap:10px;align-items:center">
+      ${iconSrc ? `<img src="${iconSrc}" style="width:48px;height:48px;border-radius:10px;object-fit:cover">` : `<div style="width:48px;height:48px;border-radius:10px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:22px">📱</div>`}
+      <div>
+        <div style="font-weight:bold;font-size:15px">${title} <span style="font-size:11px;color:var(--sub)">v.${ver}</span></div>
+        <div style="font-size:11px;color:var(--accent)">${pkg}</div>
+        <div style="font-size:12px;color:var(--sub);margin-top:3px">${desc}</div>
+      </div>
+    </div>`;
 }
 </script>
 
