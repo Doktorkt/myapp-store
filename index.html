@@ -73,7 +73,7 @@ html{background:#121213!important}body{opacity:1!important}
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:42)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:43)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -502,6 +502,12 @@ async function verifyTgBotLogin() {
   user = cleanPhone;
   document.getElementById("l-pin").value = "";
   document.getElementById("btn-user").textContent = user;
+  try {
+    const h = await sha256Hex("ADMIN_PHONE|" + cleanPhone);
+    if (h === ADMIN_PHONE_HASH) _adminVerifiedByPhone = true;
+  } catch(e) {}
+  if (typeof updateModUI === "function") updateModUI();
+  if (typeof render === "function") render();
   hide("m-login");
   render();
   if (pendingAction) { const fn = pendingAction; pendingAction = null; fn(); }
@@ -639,11 +645,27 @@ try {
 
 
 
+const ADMIN_PHONE_HASH = "3524bd0bc8a2d7e872e0fb53b2cd2a8a0f48206325d6835c58a1d6d0652904ab";
+let _adminVerifiedByPhone = false;
+(async () => {
+  try {
+    const p = localStorage.getItem("ma_bound_phone") || "";
+    if (p) {
+      const h = await sha256Hex("ADMIN_PHONE|" + p);
+      if (h === ADMIN_PHONE_HASH) {
+        _adminVerifiedByPhone = true;
+        if (typeof updateModUI === "function") updateModUI();
+        if (typeof render === "function") render();
+      }
+    }
+  } catch(e) {}
+})();
+
 function isAdmin() {
+  if (_adminVerifiedByPhone) return true;
   if (!user) return false;
   const u = String(user).toLowerCase();
-  const ph = (()=>{ try { return (localStorage.getItem("ma_bound_phone") || "").replace(/\D/g, ""); } catch(e) { return ""; } })();
-  return u.includes("belosickijdmitrij69@gmail.com") || u.includes("дмитрий") || ph.endsWith("9991234567");
+  return u.includes("belosickijdmitrij69@gmail.com") || u.includes("дмитрий");
 }
 
 function isUserApproved() {
