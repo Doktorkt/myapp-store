@@ -73,7 +73,7 @@ html{background:#121213!important}body{opacity:1!important}
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:44)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:45)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -716,6 +716,7 @@ function checkDuplicateApp(title, pkg) {
   const normT = (title || "").trim().toLowerCase();
   const normP = (pkg || "").trim().toLowerCase();
   for (const it of items) {
+    if (typeof editingAppId !== "undefined" && editingAppId && String(it.id) === String(editingAppId)) continue;
     if (normT && (it.title || "").trim().toLowerCase() === normT) {
       return "Приложение с названием «" + it.title + "» уже есть в каталоге! Копии запрещены.";
     }
@@ -740,7 +741,13 @@ async function pubApp(){
     const draft = await buildDraftObject();
     const dupErr = checkDuplicateApp(draft.title, draft.pkg);
     if (dupErr) throw new Error(dupErr);
-    items.unshift(draft);
+    if (typeof editingAppId !== "undefined" && editingAppId) {
+      const idx = items.findIndex(x => String(x.id) === String(editingAppId));
+      if (idx !== -1) { items[idx] = draft; } else { items.unshift(draft); }
+      editingAppId = null;
+    } else {
+      items.unshift(draft);
+    }
     try { localStorage.setItem("ma_items", JSON.stringify(items)); } catch(e) {}
     if (typeof saveAppToCloud === "function") await saveAppToCloud(draft);
     isReqApproved = false;
@@ -826,7 +833,7 @@ function openApp(id){
     <div style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0">
       ${(it.url && it.url.startsWith("http")) ? `<a href="${it.url}" download onclick="markAppDownloaded(${it.id})" style="flex:2;min-width:140px;padding:10px;background:var(--accent);color:#000;text-align:center;border-radius:8px;font-weight:bold;text-decoration:none">⬇️ Скачать APK</a>` : `<span style="flex:2;padding:10px;background:#333;color:#aaa;text-align:center;border-radius:8px;font-size:12px">⚠️ Ссылка на APK не прикреплена</span>`}
       ${(it.pkg && it.url && it.url.startsWith("http") && isAppDownloaded(it.id)) ? `<button type="button" onclick="uninstallFromDevice('${it.pkg}', '${it.title}')" style="flex:1;padding:10px;background:#ff6f00;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">🗑️ С телефона</button>` : ""}
-      ${(isAdmin() || (user && it.author === user)) ? `<button type="button" onclick="delApp(${it.id})" style="flex:1;padding:10px;background:var(--red);color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">✕ Из каталога</button>` : ""}
+      ${(isAdmin() || (user && it.author === user)) ? `<button type="button" onclick="editApp(${it.id})" style="flex:1;padding:10px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">✏️ Изменить</button><button type="button" onclick="delApp(${it.id})" style="flex:1;padding:10px;background:var(--red);color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">✕ Из каталога</button>` : ""}
     </div>
     ${allScrs.length ? `<div class="screens">${allScrs.map((s,idx)=>`<div style="position:relative;flex-shrink:0"><img loading="lazy" decoding="async" src="${s}" onclick="zoomImg(this.src)" style="cursor:pointer"></div>`).join("")}</div>` : ""}
     ${it.tags ? `<div style="margin-bottom:10px">${it.tags.split(",").map(t=>t.trim()).filter(Boolean).map(t=>`<span class="tag-pill">#${t}</span>`).join("")}</div>` : ""}
@@ -1105,6 +1112,114 @@ function previewCard() {
         <div style="font-size:12px;color:var(--sub);margin-top:3px">${desc}</div>
       </div>
     </div>`;
+}
+</script>
+
+
+<script>
+let editingAppId = null;
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(new Error("Ошибка чтения файла " + file.name));
+    r.readAsDataURL(file);
+  });
+}
+
+async function buildDraftObject() {
+  const title = (document.getElementById("p-title")?.value || "").trim();
+  const desc = (document.getElementById("p-desc")?.value || "").trim();
+  const pkg = (document.getElementById("p-pkg")?.value || "").trim();
+  const ver = (document.getElementById("p-ver")?.value || "1.0").trim();
+  const cat = (document.getElementById("p-cat")?.value || "apps").trim();
+  const tags = (document.getElementById("p-tags")?.value || "").trim();
+  const rawUrl = (document.getElementById("p-apk-url")?.value || document.getElementById("p-url")?.value || "").trim();
+
+  const existing = editingAppId ? items.find(x => String(x.id) === String(editingAppId)) : null;
+
+  let iconData = existing ? (existing.icon || "") : "";
+  if (typeof selIcon !== "undefined" && selIcon) {
+    iconData = await fileToDataUrl(selIcon);
+  }
+
+  let scrsData = existing ? (existing.scrs || (existing.scr ? [existing.scr] : [])) : [];
+  if (typeof selScrs !== "undefined" && selScrs && selScrs.length) {
+    scrsData = [];
+    for (const f of selScrs) {
+      scrsData.push(await fileToDataUrl(f));
+    }
+  }
+
+  let finalUrl = rawUrl || (existing ? existing.url : "");
+  let apkName = existing ? (existing.apkName || "") : "";
+  let apkSize = existing ? (existing.apkSize || "") : "";
+
+  if (typeof selApk !== "undefined" && selApk) {
+    if (selApk.size > 3.2 * 1024 * 1024 && !rawUrl) {
+      throw new Error("Файл APK больше 3.2 МБ! Укажите прямую ссылку на него в поле «Ссылка на скачивание APK» (например, с GitHub).");
+    }
+    apkName = selApk.name;
+    apkSize = (selApk.size / 1024 / 1024).toFixed(2) + " МБ";
+    if (!finalUrl && selApk.size <= 3.2 * 1024 * 1024) {
+      finalUrl = await fileToDataUrl(selApk);
+    }
+  }
+
+  return {
+    id: existing ? existing.id : Date.now(),
+    title: title,
+    desc: desc || "Описание отсутствует",
+    pkg: pkg,
+    ver: ver,
+    cat: cat,
+    tags: tags,
+    url: finalUrl,
+    apkName: apkName,
+    apkSize: apkSize,
+    icon: iconData,
+    scrs: scrsData,
+    author: existing ? existing.author : (user || "Дмитрий"),
+    revs: existing ? (existing.revs || []) : []
+  };
+}
+
+function editApp(id) {
+  const it = items.find(x => String(x.id) === String(id));
+  if (!it) return;
+  editingAppId = it.id;
+  hide("m-app");
+  if (document.getElementById("p-title")) document.getElementById("p-title").value = it.title || "";
+  if (document.getElementById("p-desc")) document.getElementById("p-desc").value = it.desc || "";
+  if (document.getElementById("p-pkg")) document.getElementById("p-pkg").value = it.pkg || "";
+  if (document.getElementById("p-ver")) document.getElementById("p-ver").value = it.ver || "1.0";
+  if (document.getElementById("p-cat")) document.getElementById("p-cat").value = it.cat || "apps";
+  if (document.getElementById("p-tags")) document.getElementById("p-tags").value = it.tags || "";
+  if (document.getElementById("p-url")) document.getElementById("p-url").value = it.url || "";
+  if (document.getElementById("p-apk-url")) document.getElementById("p-apk-url").value = it.url || "";
+  if (typeof updateModUI === "function") updateModUI();
+  show("m-repo");
+}
+
+async function sendModRequest() {
+  const btn = document.getElementById("btn-send-req");
+  if (btn && btn.dataset.busy === "1") return;
+  if (btn) {
+    btn.dataset.busy = "1";
+    btn.style.opacity = "0.7";
+  }
+  try {
+    await sendReqToTgBot();
+  } finally {
+    setTimeout(() => {
+      if (btn) {
+        btn.dataset.busy = "0";
+        btn.style.opacity = "1";
+        btn.disabled = false;
+      }
+    }, 2500);
+  }
 }
 </script>
 
