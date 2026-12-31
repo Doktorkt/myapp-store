@@ -73,7 +73,7 @@ body{opacity:1!important}
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:59)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:60)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -1250,18 +1250,20 @@ async function sendModRequest() {
 </script>
 
 
-<div id="m-zoom" onclick="if(event.target===this)closeZoom()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.94);z-index:99999;flex-direction:column;align-items:center;justify-content:center;padding:16px;user-select:none;touch-action:pan-y">
-  <div id="zoom-counter" style="position:fixed;top:18px;left:18px;color:#fff;font-size:14px;font-weight:bold;background:rgba(255,255,255,0.15);padding:6px 12px;border-radius:16px">1 / 1</div>
-  <button type="button" onclick="closeZoom()" style="position:fixed;top:16px;right:16px;padding:8px 14px;border-radius:20px;border:none;background:#fff;color:#000;font-weight:bold;cursor:pointer;z-index:2">✕ Закрыть</button>
-  <button type="button" id="zoom-prev" onclick="stepZoom(-1)" style="position:fixed;left:10px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,0.22);color:#fff;font-size:22px;font-weight:bold;cursor:pointer;z-index:2">‹</button>
-  <img id="zoom-img-el" src="" style="max-width:92vw;max-height:84vh;border-radius:12px;object-fit:contain;box-shadow:0 8px 32px rgba(0,0,0,0.6);transition:transform 0.18s ease">
-  <button type="button" id="zoom-next" onclick="stepZoom(1)" style="position:fixed;right:10px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,0.22);color:#fff;font-size:22px;font-weight:bold;cursor:pointer;z-index:2">›</button>
-  <div style="position:fixed;bottom:18px;color:#ccc;font-size:12px">Свайпайте влево / вправо для переключения</div>
+<div id="m-zoom" onclick="if(event.target===this)closeZoom()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:99999;flex-direction:column;align-items:center;justify-content:center;padding:16px;user-select:none;touch-action:none">
+  <div id="zoom-counter" style="position:fixed;top:18px;left:18px;color:#fff;font-size:14px;font-weight:bold;background:rgba(255,255,255,0.18);padding:6px 12px;border-radius:16px;z-index:3">1 / 1</div>
+  <button type="button" onclick="closeZoom()" style="position:fixed;top:16px;right:16px;padding:8px 14px;border-radius:20px;border:none;background:#fff;color:#000;font-weight:bold;cursor:pointer;z-index:3">✕ Закрыть</button>
+  <button type="button" id="zoom-prev" onclick="stepZoom(-1)" style="position:fixed;left:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,0.25);color:#fff;font-size:24px;font-weight:bold;cursor:pointer;z-index:3">‹</button>
+  <img id="zoom-img-el" src="" draggable="false" style="max-width:92vw;max-height:82vh;border-radius:12px;object-fit:contain;box-shadow:0 8px 32px rgba(0,0,0,0.6);touch-action:none;will-change:transform">
+  <button type="button" id="zoom-next" onclick="stepZoom(1)" style="position:fixed;right:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,0.25);color:#fff;font-size:24px;font-weight:bold;cursor:pointer;z-index:3">›</button>
+  <div style="position:fixed;bottom:18px;color:#ccc;font-size:12px;z-index:3">Свайпайте влево / вправо для переключения</div>
 </div>
 <script>
 let zoomList = [];
 let zoomIdx = 0;
-let zoomTouchStartX = 0;
+let zoomStartX = 0;
+let zoomDeltaX = 0;
+let zoomDragging = false;
 
 function closeZoom() {
   const box = document.getElementById("m-zoom");
@@ -1274,6 +1276,8 @@ function updateZoomView() {
   const prev = document.getElementById("zoom-prev");
   const next = document.getElementById("zoom-next");
   if (!img || !zoomList.length) return;
+  img.style.transition = "none";
+  img.style.transform = "translateX(0px)";
   img.src = zoomList[zoomIdx];
   if (cnt) {
     cnt.textContent = (zoomIdx + 1) + " / " + zoomList.length;
@@ -1292,26 +1296,53 @@ function stepZoom(dir) {
 function zoomImg(src) {
   if (!src) return;
   const box = document.getElementById("m-zoom");
-  const allImgs = Array.from(document.querySelectorAll(".screens img, #m-app img")).map(el => el.src).filter(Boolean);
+  const scrImgs = Array.from(document.querySelectorAll(".screens img")).map(el => el.src).filter(Boolean);
+  const allImgs = scrImgs.length ? scrImgs : Array.from(document.querySelectorAll("#m-app img")).map(el => el.src).filter(Boolean);
   zoomList = allImgs.length ? Array.from(new Set(allImgs)) : [src];
   const found = zoomList.indexOf(src);
-  zoomIdx = found >= 0 ? found : 0;
-  if (found < 0) zoomList = [src];
+  if (found >= 0) {
+    zoomIdx = found;
+  } else {
+    zoomList = [src, ...zoomList];
+    zoomIdx = 0;
+  }
   updateZoomView();
   if (box) box.style.display = "flex";
 }
 
-(function initZoomSwipe() {
+(function bindZoomTouch() {
   const box = document.getElementById("m-zoom");
-  if (!box) return;
-  box.addEventListener("touchstart", (e) => {
-    if (e.touches && e.touches.length === 1) zoomTouchStartX = e.touches[0].clientX;
-  }, { passive: true });
-  box.addEventListener("touchend", (e) => {
-    if (!e.changedTouches || !e.changedTouches.length) return;
-    const dx = e.changedTouches[0].clientX - zoomTouchStartX;
-    if (Math.abs(dx) > 40) stepZoom(dx < 0 ? 1 : -1);
-  }, { passive: true });
+  const img = document.getElementById("zoom-img-el");
+  if (!box || !img) return;
+  box.addEventListener("touchstart", function(e) {
+    if (e.touches && e.touches.length === 1) {
+      zoomStartX = e.touches[0].clientX;
+      zoomDeltaX = 0;
+      zoomDragging = true;
+      img.style.transition = "none";
+    }
+  }, { passive: false });
+
+  box.addEventListener("touchmove", function(e) {
+    if (!zoomDragging || !e.touches || e.touches.length !== 1) return;
+    zoomDeltaX = e.touches[0].clientX - zoomStartX;
+    if (Math.abs(zoomDeltaX) > 6) {
+      e.preventDefault();
+      img.style.transform = "translateX(" + (zoomDeltaX * 0.45) + "px)";
+    }
+  }, { passive: false });
+
+  box.addEventListener("touchend", function() {
+    if (!zoomDragging) return;
+    zoomDragging = false;
+    if (Math.abs(zoomDeltaX) > 45 && zoomList.length > 1) {
+      stepZoom(zoomDeltaX < 0 ? 1 : -1);
+    } else {
+      img.style.transition = "transform 0.2s ease";
+      img.style.transform = "translateX(0px)";
+    }
+    zoomDeltaX = 0;
+  }, { passive: false });
 })();
 </script>
 
