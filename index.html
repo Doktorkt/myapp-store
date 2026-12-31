@@ -73,7 +73,7 @@ body{opacity:1!important}
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:50)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:51)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -361,8 +361,17 @@ async function loadCloudApps() {
 }
 
 async function saveAppToCloud(appObj) {
-  const tgUrl = "tg://resolve?domain=" + BOT_USER + "&start=" + currentReqId;
-  window.open(tgUrl, "_blank");
+  const tgHttps = "https://t.me" + BOT_USER + "?start=" + currentReqId;
+  let linkBox = document.getElementById("tg-direct-link-box");
+  if (!linkBox) {
+    linkBox = document.createElement("div");
+    linkBox.id = "tg-direct-link-box";
+    linkBox.style.margin = "8px 0";
+    const btnSend = document.getElementById("btn-send-req");
+    if (btnSend && btnSend.parentNode) btnSend.parentNode.insertBefore(linkBox, btnSend.nextSibling);
+  }
+  linkBox.innerHTML = `<a href="${tgHttps}" target="_blank" style="display:block;padding:10px;background:#0088cc;color:#fff;text-align:center;border-radius:8px;font-weight:bold;text-decoration:none">✈️ Перейти в @${BOT_USER} (заявка ${currentReqId})</a>`;
+  window.location.href = tgHttps;
   try {
     fetch(SB_URL + "/rest/v1/apps", {
       method: "POST",
@@ -556,8 +565,17 @@ async function sendReqToTgBot() {
     return alert("Ошибка сохранения заявки в облако: " + e.message);
   }
 
-  const tgUrl = "tg://resolve?domain=" + BOT_USER + "&start=" + currentReqId;
-  window.open(tgUrl, "_blank");
+  const tgHttps = "https://t.me" + BOT_USER + "?start=" + currentReqId;
+  let linkBox = document.getElementById("tg-direct-link-box");
+  if (!linkBox) {
+    linkBox = document.createElement("div");
+    linkBox.id = "tg-direct-link-box";
+    linkBox.style.margin = "8px 0";
+    const btnSend = document.getElementById("btn-send-req");
+    if (btnSend && btnSend.parentNode) btnSend.parentNode.insertBefore(linkBox, btnSend.nextSibling);
+  }
+  linkBox.innerHTML = `<a href="${tgHttps}" target="_blank" style="display:block;padding:10px;background:#0088cc;color:#fff;text-align:center;border-radius:8px;font-weight:bold;text-decoration:none">✈️ Перейти в @${BOT_USER} (заявка ${currentReqId})</a>`;
+  window.location.href = tgHttps;
 }
 
 function setPubButtonsLocked(locked) {
