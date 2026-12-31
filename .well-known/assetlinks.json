@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.doktorkt.myapp",
+      "sha256_cert_fingerprints": [
+        "C9:CB:5D:27:7F:90:84:A7:B5:A7:5E:31:DC:36:AC:44:2C:FC:3D:58:2E:74:79:04:46:AA:A9:EA:57:EC:D4:30"
+      ]
+    }
+  }
+]
