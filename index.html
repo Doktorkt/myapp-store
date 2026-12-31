@@ -73,7 +73,7 @@ html{background:#121213!important}body{opacity:1!important}
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:45)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:46)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -218,7 +218,7 @@ function applyTheme(isLight) {
   document.body.style.color = isLight ? "#111111" : "#ffffff";
 }
 
-let savedTheme = "light";
+let savedTheme = "dark";
 try { savedTheme = localStorage.getItem("ma_theme_v2") || "dark"; } catch(e) {}
 applyTheme(savedTheme === "light");
 
