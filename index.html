@@ -73,7 +73,7 @@ body{opacity:1!important}
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:68)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:69)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -850,7 +850,7 @@ function openApp(id){
       ${(it.pkg && it.url && it.url.startsWith("http") && isAppDownloaded(it.id)) ? `<button type="button" onclick="uninstallFromDevice('${it.pkg}', '${it.title}')" style="flex:1;padding:10px;background:#ff6f00;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">🗑️ С телефона</button>` : ""}
       ${(isAdmin() || (user && it.author === user)) ? `<button type="button" onclick="editApp(${it.id})" style="flex:1;padding:10px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">✏️ Изменить</button><button type="button" onclick="delApp(${it.id})" style="flex:1;padding:10px;background:var(--red);color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">✕ Из каталога</button>` : ""}
     </div>
-    ${allScrs.length ? `<div class="screens">${allScrs.map((s,idx)=>`<div style="position:relative;flex-shrink:0"><img loading="lazy" decoding="async" src="${s}" onclick="zoomImg(this.src)" style="cursor:pointer"></div>`).join("")}</div>` : ""}
+    ${allScrs.length ? `<div class="screens">${allScrs.map((s,idx)=>`<div style="position:relative;flex-shrink:0"><img loading="lazy" decoding="async" src="${s}" onclick="event.stopPropagation();zoomImg(this.src)" style="cursor:pointer;position:relative;z-index:2;pointer-events:auto"></div>`).join("")}</div>` : ""}
     ${it.tags ? `<div style="margin-bottom:10px">${it.tags.split(",").map(t=>t.trim()).filter(Boolean).map(t=>`<span class="tag-pill">#${t}</span>`).join("")}</div>` : ""}
     <p style="font-size:14px;margin-bottom:12px;white-space:pre-line">${it.desc}</p>
     <select id="rv-s"><option value="5">⭐⭐⭐⭐⭐ (5)</option><option value="4">⭐⭐⭐⭐ (4)</option><option value="3">⭐⭐⭐ (3)</option><option value="2">⭐⭐ (2)</option><option value="1">⭐ (1)</option></select>
@@ -1394,9 +1394,13 @@ function stepZoom(dir) {
 function zoomImg(src) {
   if (!src) return;
   const box = document.getElementById("m-zoom");
-  const detailScrs = Array.from(document.querySelectorAll("#app-detail .screens img")).map(el => el.src).filter(Boolean);
+  const detailScrs = Array.from(document.querySelectorAll("#app-detail .screens img")).map(el => el.getAttribute("src") || el.src).filter(Boolean);
   zoomList = detailScrs.length ? Array.from(new Set(detailScrs)) : [src];
-  const found = zoomList.indexOf(src);
+  let found = zoomList.indexOf(src);
+  if (found < 0) {
+    const cleanSrc = src.split("/").pop();
+    found = zoomList.findIndex(x => x === src || x.endsWith(cleanSrc));
+  }
   if (found >= 0) {
     zoomIdx = found;
   } else {
