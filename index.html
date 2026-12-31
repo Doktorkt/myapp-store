@@ -73,7 +73,7 @@ body{opacity:1!important}
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:66)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:67)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -1353,11 +1353,11 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 <div id="m-zoom" onclick="if(event.target===this)closeZoom()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:2147483647;flex-direction:column;align-items:center;justify-content:center;padding:16px;user-select:none">
-  <div id="zoom-counter" style="position:fixed;top:18px;left:18px;color:#fff;font-size:14px;font-weight:bold;background:rgba(255,255,255,0.2);padding:6px 12px;border-radius:16px;z-index:3">1 / 1</div>
+  <div id="zoom-counter" style="position:fixed;top:18px;left:18px;color:#fff;font-size:14px;font-weight:bold;background:rgba(255,255,255,0.22);padding:6px 12px;border-radius:16px;z-index:3">1 / 1</div>
   <button type="button" onclick="closeZoom()" style="position:fixed;top:16px;right:16px;padding:8px 14px;border-radius:20px;border:none;background:#fff;color:#000;font-weight:bold;cursor:pointer;z-index:3">✕ Закрыть</button>
-  <button type="button" id="zoom-prev" onclick="stepZoom(-1)" style="position:fixed;left:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,0.25);color:#fff;font-size:24px;font-weight:bold;cursor:pointer;z-index:3">‹</button>
+  <button type="button" id="zoom-prev" onclick="event.stopPropagation();stepZoom(-1)" style="position:fixed;left:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,0.25);color:#fff;font-size:24px;font-weight:bold;cursor:pointer;z-index:3">‹</button>
   <img id="zoom-img-el" src="" draggable="false" style="max-width:94vw;max-height:84vh;border-radius:12px;object-fit:contain;box-shadow:0 8px 32px rgba(0,0,0,0.6)">
-  <button type="button" id="zoom-next" onclick="stepZoom(1)" style="position:fixed;right:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,0.25);color:#fff;font-size:24px;font-weight:bold;cursor:pointer;z-index:3">›</button>
+  <button type="button" id="zoom-next" onclick="event.stopPropagation();stepZoom(1)" style="position:fixed;right:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,0.25);color:#fff;font-size:24px;font-weight:bold;cursor:pointer;z-index:3">›</button>
   <div style="position:fixed;bottom:18px;color:#ccc;font-size:12px;z-index:3">Свайпайте влево / вправо или нажимайте стрелки</div>
 </div>
 <script>
@@ -1367,7 +1367,7 @@ let zoomStartX = 0;
 
 function closeZoom() {
   const box = document.getElementById("m-zoom");
-  if (box) box.style.display = "none";
+  if (box) box.style.setProperty("display", "none", "important");
 }
 
 function updateZoomView() {
@@ -1394,27 +1394,18 @@ function stepZoom(dir) {
 function zoomImg(src) {
   if (!src) return;
   const box = document.getElementById("m-zoom");
-  const scrImgs = Array.from(document.querySelectorAll(".screens img, #m-app img")).map(el => el.src).filter(Boolean);
-  zoomList = scrImgs.length ? Array.from(new Set(scrImgs)) : [src];
+  const detailScrs = Array.from(document.querySelectorAll("#app-detail .screens img")).map(el => el.src).filter(Boolean);
+  zoomList = detailScrs.length ? Array.from(new Set(detailScrs)) : [src];
   const found = zoomList.indexOf(src);
   if (found >= 0) {
     zoomIdx = found;
   } else {
-    zoomList = [src, ...zoomList];
+    zoomList = [src];
     zoomIdx = 0;
   }
   updateZoomView();
-  if (box) box.style.display = "flex";
+  if (box) box.style.setProperty("display", "flex", "important");
 }
-
-// Гарантированное открытие по нажатию на любой скриншот или иконку в карточке приложения
-document.addEventListener("click", function(e) {
-  const img = e.target.closest("#m-app img, .screens img");
-  if (img && img.src && !img.closest("#m-zoom")) {
-    e.stopPropagation();
-    zoomImg(img.src);
-  }
-}, true);
 
 (function initZoomSwipe() {
   const box = document.getElementById("m-zoom");
