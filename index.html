@@ -73,7 +73,7 @@ body{opacity:1!important}
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:70)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:71)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -630,14 +630,14 @@ function previewFiles() {
 function renderDraftFiles() {
   document.getElementById("prev-icon").innerHTML = selIcon ? `
     <div style="display:inline-flex;align-items:center;gap:8px;background:var(--bg);padding:4px 8px;border-radius:10px;border:1px solid var(--border)">
-      <img loading="lazy" decoding="async" src="${URL.createObjectURL(selIcon)}" onclick="zoomImg(this.src)" style="width:40px;height:40px;border-radius:8px;object-fit:cover;cursor:pointer">
+      <img loading="lazy" decoding="async" src="${URL.createObjectURL(selIcon)}" onclick="event.stopPropagation();zoomImgEl(this)" style="width:40px;height:40px;border-radius:8px;object-fit:cover;cursor:pointer">
       <span style="font-size:12px;color:var(--sub)">${selIcon.name}</span>
       <button type="button" onclick="selIcon=null;renderDraftFiles()" style="background:var(--red);color:#fff;border:none;border-radius:38px;will-change:scroll-position;width:22px;height:22px;font-weight:bold;cursor:pointer">✕</button>
     </div>` : "";
 
   document.getElementById("prev-scrs").innerHTML = selScrs.map((f, idx) => `
     <div style="position:relative;flex-shrink:0">
-      <img loading="lazy" decoding="async" src="${URL.createObjectURL(f)}" onclick="zoomImg(this.src)" style="height:90px;border-radius:8px;border:1px solid var(--border);display:block;cursor:pointer">
+      <img loading="lazy" decoding="async" src="${URL.createObjectURL(f)}" onclick="event.stopPropagation();zoomImgEl(this)" style="height:90px;border-radius:8px;border:1px solid var(--border);display:block;cursor:pointer">
       <button type="button" onclick="selScrs.splice(${idx},1);renderDraftFiles()" style="position:absolute;top:4px;right:4px;background:var(--red);color:#fff;border:none;border-radius:38px;will-change:scroll-position;width:22px;height:22px;font-size:12px;font-weight:bold;cursor:pointer">✕</button>
     </div>`).join("");
 
@@ -838,7 +838,7 @@ function openApp(id){
   const allScrs = it.scrs && it.scrs.length ? it.scrs : (it.scr ? [it.scr] : []);
   document.getElementById("app-detail").innerHTML = `
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
-      ${it.icon ? `<div style="position:relative"><img loading="lazy" decoding="async" src="${it.icon}" onclick="zoomImg(this.src)" style="width:56px;height:56px;border-radius:14px;object-fit:cover;cursor:pointer"></div>` : `<div style="width:56px;height:56px;border-radius:14px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:24px">📦</div>`}
+      ${it.icon ? `<div style="position:relative"><img loading="lazy" decoding="async" src="${it.icon}" onclick="event.stopPropagation();zoomImgEl(this)" style="width:56px;height:56px;border-radius:14px;object-fit:cover;cursor:pointer"></div>` : `<div style="width:56px;height:56px;border-radius:14px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:24px">📦</div>`}
       <div>
         <h3 style="margin:0">${it.title}</h3>
         <small style="color:var(--sub)">${it.author} • ⭐ ${avg} (${it.revs.length})</small><br>
@@ -850,7 +850,7 @@ function openApp(id){
       ${(it.pkg && it.url && it.url.startsWith("http") && isAppDownloaded(it.id)) ? `<button type="button" onclick="uninstallFromDevice('${it.pkg}', '${it.title}')" style="flex:1;padding:10px;background:#ff6f00;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">🗑️ С телефона</button>` : ""}
       ${(isAdmin() || (user && it.author === user)) ? `<button type="button" onclick="editApp(${it.id})" style="flex:1;padding:10px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">✏️ Изменить</button><button type="button" onclick="delApp(${it.id})" style="flex:1;padding:10px;background:var(--red);color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">✕ Из каталога</button>` : ""}
     </div>
-    ${allScrs.length ? `<div class="screens">${allScrs.map((s,idx)=>`<div style="position:relative;flex-shrink:0"><img loading="lazy" decoding="async" src="${s}" onclick="event.stopPropagation();zoomImg(this.src)" style="cursor:pointer;position:relative;z-index:2;pointer-events:auto"></div>`).join("")}</div>` : ""}
+    ${allScrs.length ? `<div class="screens">${allScrs.map((s,idx)=>`<div style="position:relative;flex-shrink:0"><img loading="lazy" decoding="async" src="${s}" onclick="event.stopPropagation();zoomImgEl(this)" style="cursor:pointer;position:relative;z-index:2;pointer-events:auto"></div>`).join("")}</div>` : ""}
     ${it.tags ? `<div style="margin-bottom:10px">${it.tags.split(",").map(t=>t.trim()).filter(Boolean).map(t=>`<span class="tag-pill">#${t}</span>`).join("")}</div>` : ""}
     <p style="font-size:14px;margin-bottom:12px;white-space:pre-line">${it.desc}</p>
     <select id="rv-s"><option value="5">⭐⭐⭐⭐⭐ (5)</option><option value="4">⭐⭐⭐⭐ (4)</option><option value="3">⭐⭐⭐ (3)</option><option value="2">⭐⭐ (2)</option><option value="1">⭐ (1)</option></select>
@@ -1352,7 +1352,7 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 
 
-<div id="m-zoom" onclick="if(event.target===this)closeZoom()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.95);z-index:2147483647;flex-direction:column;align-items:center;justify-content:center;padding:16px;user-select:none">
+<div id="m-zoom" onclick="if(event.target===this)closeZoom()" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;background:rgba(0,0,0,0.96);z-index:2147483647;flex-direction:column;align-items:center;justify-content:center;padding:16px;user-select:none">
   <div id="zoom-counter" style="position:fixed;top:18px;left:18px;color:#fff;font-size:14px;font-weight:bold;background:rgba(255,255,255,0.22);padding:6px 12px;border-radius:16px;z-index:3">1 / 1</div>
   <button type="button" onclick="closeZoom()" style="position:fixed;top:16px;right:16px;padding:8px 14px;border-radius:20px;border:none;background:#fff;color:#000;font-weight:bold;cursor:pointer;z-index:3">✕ Закрыть</button>
   <button type="button" id="zoom-prev" onclick="event.stopPropagation();stepZoom(-1)" style="position:fixed;left:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,0.25);color:#fff;font-size:24px;font-weight:bold;cursor:pointer;z-index:3">‹</button>
@@ -1391,49 +1391,50 @@ function stepZoom(dir) {
   updateZoomView();
 }
 
-function zoomImg(src) {
-  if (!src) return;
+function zoomImgEl(el) {
+  if (!el || !el.src) return;
   const box = document.getElementById("m-zoom");
-  const detailScrs = Array.from(document.querySelectorAll("#app-detail .screens img")).map(el => el.getAttribute("src") || el.src).filter(Boolean);
-  zoomList = detailScrs.length ? Array.from(new Set(detailScrs)) : [src];
-  let found = zoomList.indexOf(src);
-  if (found < 0) {
-    const cleanSrc = src.split("/").pop();
-    found = zoomList.findIndex(x => x === src || x.endsWith(cleanSrc));
-  }
-  if (found >= 0) {
-    zoomIdx = found;
+  const scrBox = el.closest(".screens");
+  if (scrBox) {
+    const imgs = Array.from(scrBox.querySelectorAll("img"));
+    zoomList = imgs.map(i => i.src).filter(Boolean);
+    zoomIdx = Math.max(0, imgs.indexOf(el));
   } else {
-    zoomList = [src];
+    zoomList = [el.src];
     zoomIdx = 0;
   }
   updateZoomView();
   if (box) box.style.setProperty("display", "flex", "important");
 }
 
-// Надёжный тап по скриншоту внутри скролл-ленты (срабатывает даже если WebView съел click)
-(function bindDirectTap() {
-  let tapX = 0, tapY = 0, tapImg = null;
+function zoomImg(src) {
+  if (!src) return;
+  const box = document.getElementById("m-zoom");
+  zoomList = [src];
+  zoomIdx = 0;
+  updateZoomView();
+  if (box) box.style.setProperty("display", "flex", "important");
+}
+
+(function bindScreenTap() {
+  let sx = 0, sy = 0, targetImg = null;
   document.addEventListener("touchstart", function(e) {
     const img = e.target.closest("#app-detail .screens img, #prev-scrs img");
     if (img && e.touches.length === 1) {
-      tapImg = img;
-      tapX = e.touches[0].clientX;
-      tapY = e.touches[0].clientY;
+      targetImg = img;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
     } else {
-      tapImg = null;
+      targetImg = null;
     }
   }, { passive: true });
-
   document.addEventListener("touchend", function(e) {
-    if (!tapImg || !e.changedTouches.length) return;
-    const dx = Math.abs(e.changedTouches[0].clientX - tapX);
-    const dy = Math.abs(e.changedTouches[0].clientY - tapY);
-    const src = tapImg.getAttribute("src") || tapImg.src;
-    tapImg = null;
-    if (dx < 12 && dy < 12 && src) {
-      zoomImg(src);
-    }
+    if (!targetImg || !e.changedTouches.length) return;
+    const dx = Math.abs(e.changedTouches[0].clientX - sx);
+    const dy = Math.abs(e.changedTouches[0].clientY - sy);
+    const img = targetImg;
+    targetImg = null;
+    if (dx < 15 && dy < 15) zoomImgEl(img);
   }, { passive: true });
 })();
 
