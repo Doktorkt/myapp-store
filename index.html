@@ -73,7 +73,7 @@ body{opacity:1!important}
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:69)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:70)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -1410,6 +1410,32 @@ function zoomImg(src) {
   updateZoomView();
   if (box) box.style.setProperty("display", "flex", "important");
 }
+
+// Надёжный тап по скриншоту внутри скролл-ленты (срабатывает даже если WebView съел click)
+(function bindDirectTap() {
+  let tapX = 0, tapY = 0, tapImg = null;
+  document.addEventListener("touchstart", function(e) {
+    const img = e.target.closest("#app-detail .screens img, #prev-scrs img");
+    if (img && e.touches.length === 1) {
+      tapImg = img;
+      tapX = e.touches[0].clientX;
+      tapY = e.touches[0].clientY;
+    } else {
+      tapImg = null;
+    }
+  }, { passive: true });
+
+  document.addEventListener("touchend", function(e) {
+    if (!tapImg || !e.changedTouches.length) return;
+    const dx = Math.abs(e.changedTouches[0].clientX - tapX);
+    const dy = Math.abs(e.changedTouches[0].clientY - tapY);
+    const src = tapImg.getAttribute("src") || tapImg.src;
+    tapImg = null;
+    if (dx < 12 && dy < 12 && src) {
+      zoomImg(src);
+    }
+  }, { passive: true });
+})();
 
 (function initZoomSwipe() {
   const box = document.getElementById("m-zoom");
