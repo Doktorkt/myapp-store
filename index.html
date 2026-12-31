@@ -73,7 +73,7 @@ body{opacity:1!important}
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:53)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:54)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -562,7 +562,7 @@ async function sendReqToTgBot() {
     });
     if (!res.ok) throw new Error("HTTP " + res.status);
   } catch (e) {
-    alert("Ошибка сохранения заявки в облако: " + e.message);
+    alert("Ошибка отправки: " + e.message);
     return;
   }
 
@@ -575,8 +575,7 @@ async function sendReqToTgBot() {
     const btnSend = document.getElementById("btn-send-req");
     if (btnSend && btnSend.parentNode) btnSend.parentNode.insertBefore(linkBox, btnSend.nextSibling);
   }
-  linkBox.innerHTML = `<a href="${tgHttps}" target="_blank" style="display:block;padding:10px;background:#0088cc;color:#fff;text-align:center;border-radius:8px;font-weight:bold;text-decoration:none">✈️ Перейти в @${BOT_USER} (заявка ${currentReqId})</a>`;
-  window.location.href = tgHttps;
+  linkBox.innerHTML = `<a href="${tgHttps}" target="_blank" rel="noopener" style="display:block;padding:12px;background:#0088cc;color:#fff;text-align:center;border-radius:10px;font-weight:bold;text-decoration:none">✈️ Нажмите, чтобы открыть @${BOT_USER} (заявка ${currentReqId})</a>`;
 }
 
 function setPubButtonsLocked(locked) {
@@ -1248,6 +1247,23 @@ async function sendModRequest() {
         btn.disabled = false;
       }
     }, 2500);
+  }
+}
+</script>
+
+
+<div id="m-zoom" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:99999;align-items:center;justify-content:center;padding:16px;cursor:zoom-out">
+  <img id="zoom-img-el" src="" style="max-width:96vw;max-height:90vh;border-radius:12px;object-fit:contain;box-shadow:0 8px 32px rgba(0,0,0,0.6)">
+  <button type="button" onclick="document.getElementById('m-zoom').style.display='none'" style="position:fixed;top:16px;right:16px;padding:8px 14px;border-radius:20px;border:none;background:#fff;color:#000;font-weight:bold;cursor:pointer">✕ Закрыть</button>
+</div>
+<script>
+function zoomImg(src) {
+  if (!src) return;
+  const box = document.getElementById("m-zoom");
+  const img = document.getElementById("zoom-img-el");
+  if (box && img) {
+    img.src = src;
+    box.style.display = "flex";
   }
 }
 </script>
