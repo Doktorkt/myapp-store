@@ -6,5 +6,5 @@
   "background_color": "#0f172a",
   "theme_color": "#2563eb",
   "description": "Открытый магазин приложений и игр для Android без регистрации и лишних подписок.",
-  "orientation": "portrait"
+  "orientation": "any"
 }
