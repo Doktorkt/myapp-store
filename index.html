@@ -73,7 +73,7 @@ body{opacity:1!important}
   <link rel="manifest" href="./manifest.json">
 </head>
 <body>
-<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:71)</small></h2>
+<h2 style="text-align:center;margin-bottom:10px;">🚀 My App <small style="font-size:11px;color:var(--sub)">(v.11:72)</small></h2>
 <div class="top">
   <button type="button" class="btn" id="btn-user" onclick="handleUserBtn()">Войти</button>
   <button type="button" class="btn" onclick="requireAuth(() => openRepoModal())" data-t="repo">Репозитории</button>
@@ -361,6 +361,11 @@ async function loadCloudApps() {
 }
 
 async function saveAppToCloud(appObj) {
+  let payload = JSON.stringify({ id: String(appObj.id), data: appObj });
+  if (payload.length > 950000 && Array.isArray(appObj.scrs) && appObj.scrs.length > 3) {
+    appObj.scrs = appObj.scrs.slice(0, 3);
+    payload = JSON.stringify({ id: String(appObj.id), data: appObj });
+  }
   const res = await fetch(SB_URL + "/rest/v1/apps", {
     method: "POST",
     headers: {
@@ -369,11 +374,11 @@ async function saveAppToCloud(appObj) {
       "Content-Type": "application/json",
       "Prefer": "resolution=merge-duplicates"
     },
-    body: JSON.stringify({ id: String(appObj.id), data: appObj })
+    body: payload
   });
   if (!res.ok) {
     const errTxt = await res.text().catch(() => "");
-    throw new Error("Облако вернуло HTTP " + res.status + " " + errTxt.slice(0, 80));
+    throw new Error("HTTP " + res.status + " (" + Math.round(payload.length/1024) + " КБ): " + errTxt.slice(0, 80));
   }
 }
 window.addEventListener("load", () => { setTimeout(loadCloudApps, 300); });
@@ -1341,7 +1346,7 @@ window.addEventListener("DOMContentLoaded", () => {
       if (typeof selScrs === "undefined") window.selScrs = [];
       selScrs.length = 0;
       for (const f of files) {
-        const compressed = await compressImageFile(f, 720, 0.72);
+        const compressed = await compressImageFile(f, 600, 0.65);
         if (compressed) selScrs.push(compressed);
       }
       renderSortableScreens();
@@ -1352,7 +1357,7 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 
 
-<div id="m-zoom" onclick="if(event.target===this)closeZoom()" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;background:rgba(0,0,0,0.96);z-index:2147483647;flex-direction:column;align-items:center;justify-content:center;padding:16px;user-select:none">
+<div id="m-zoom" onclick="if(event.target===this)closeZoom()" style="display:none;position:fixed;inset:0;width:100vw;height:100vh;background:rgba(0,0,0,0.96);z-index:2147483647;flex-direction:column;align-items:center;justify-content:center;padding:16px;user-select:none">
   <div id="zoom-counter" style="position:fixed;top:18px;left:18px;color:#fff;font-size:14px;font-weight:bold;background:rgba(255,255,255,0.22);padding:6px 12px;border-radius:16px;z-index:3">1 / 1</div>
   <button type="button" onclick="closeZoom()" style="position:fixed;top:16px;right:16px;padding:8px 14px;border-radius:20px;border:none;background:#fff;color:#000;font-weight:bold;cursor:pointer;z-index:3">✕ Закрыть</button>
   <button type="button" id="zoom-prev" onclick="event.stopPropagation();stepZoom(-1)" style="position:fixed;left:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,0.25);color:#fff;font-size:24px;font-weight:bold;cursor:pointer;z-index:3">‹</button>
@@ -1361,94 +1366,46 @@ window.addEventListener("DOMContentLoaded", () => {
   <div style="position:fixed;bottom:18px;color:#ccc;font-size:12px;z-index:3">Свайпайте влево / вправо или нажимайте стрелки</div>
 </div>
 <script>
-let zoomList = [];
-let zoomIdx = 0;
-let zoomStartX = 0;
-
-function closeZoom() {
-  const box = document.getElementById("m-zoom");
-  if (box) box.style.setProperty("display", "none", "important");
-}
-
+let zoomList = [], zoomIdx = 0, zoomStartX = 0;
+function closeZoom() { const b = document.getElementById("m-zoom"); if (b) b.style.setProperty("display", "none", "important"); }
 function updateZoomView() {
-  const img = document.getElementById("zoom-img-el");
-  const cnt = document.getElementById("zoom-counter");
-  const prev = document.getElementById("zoom-prev");
-  const next = document.getElementById("zoom-next");
+  const img = document.getElementById("zoom-img-el"), cnt = document.getElementById("zoom-counter");
+  const prev = document.getElementById("zoom-prev"), next = document.getElementById("zoom-next");
   if (!img || !zoomList.length) return;
   img.src = zoomList[zoomIdx];
-  if (cnt) {
-    cnt.textContent = (zoomIdx + 1) + " / " + zoomList.length;
-    cnt.style.display = zoomList.length > 1 ? "block" : "none";
-  }
+  if (cnt) { cnt.textContent = (zoomIdx + 1) + " / " + zoomList.length; cnt.style.display = zoomList.length > 1 ? "block" : "none"; }
   if (prev) prev.style.display = zoomList.length > 1 ? "block" : "none";
   if (next) next.style.display = zoomList.length > 1 ? "block" : "none";
 }
-
-function stepZoom(dir) {
-  if (zoomList.length <= 1) return;
-  zoomIdx = (zoomIdx + dir + zoomList.length) % zoomList.length;
-  updateZoomView();
-}
-
+function stepZoom(dir) { if (zoomList.length > 1) { zoomIdx = (zoomIdx + dir + zoomList.length) % zoomList.length; updateZoomView(); } }
 function zoomImgEl(el) {
   if (!el || !el.src) return;
-  const box = document.getElementById("m-zoom");
-  const scrBox = el.closest(".screens");
+  const box = document.getElementById("m-zoom"), scrBox = el.closest(".screens");
   if (scrBox) {
     const imgs = Array.from(scrBox.querySelectorAll("img"));
     zoomList = imgs.map(i => i.src).filter(Boolean);
     zoomIdx = Math.max(0, imgs.indexOf(el));
-  } else {
-    zoomList = [el.src];
-    zoomIdx = 0;
-  }
+  } else { zoomList = [el.src]; zoomIdx = 0; }
   updateZoomView();
   if (box) box.style.setProperty("display", "flex", "important");
 }
-
-function zoomImg(src) {
-  if (!src) return;
-  const box = document.getElementById("m-zoom");
-  zoomList = [src];
-  zoomIdx = 0;
-  updateZoomView();
-  if (box) box.style.setProperty("display", "flex", "important");
-}
-
-(function bindScreenTap() {
-  let sx = 0, sy = 0, targetImg = null;
-  document.addEventListener("touchstart", function(e) {
-    const img = e.target.closest("#app-detail .screens img, #prev-scrs img");
-    if (img && e.touches.length === 1) {
-      targetImg = img;
-      sx = e.touches[0].clientX;
-      sy = e.touches[0].clientY;
-    } else {
-      targetImg = null;
-    }
-  }, { passive: true });
-  document.addEventListener("touchend", function(e) {
-    if (!targetImg || !e.changedTouches.length) return;
-    const dx = Math.abs(e.changedTouches[0].clientX - sx);
-    const dy = Math.abs(e.changedTouches[0].clientY - sy);
-    const img = targetImg;
-    targetImg = null;
-    if (dx < 15 && dy < 15) zoomImgEl(img);
-  }, { passive: true });
+function zoomImg(src) { if (src) { zoomList = [src]; zoomIdx = 0; updateZoomView(); const b = document.getElementById("m-zoom"); if (b) b.style.setProperty("display", "flex", "important"); } }
+(function globalScreenZoom() {
+  let downX = 0, downY = 0, downTime = 0;
+  document.addEventListener("pointerdown", e => { downX = e.clientX; downY = e.clientY; downTime = Date.now(); }, true);
+  document.addEventListener("pointerup", e => {
+    if (Math.abs(e.clientX - downX) > 14 || Math.abs(e.clientY - downY) > 14 || Date.now() - downTime > 600) return;
+    const t = document.elementFromPoint(e.clientX, e.clientY);
+    if (!t || t.closest("#m-zoom")) return;
+    const img = t.closest(".screens img") || (t.tagName === "IMG" && t.closest("#app-detail, #prev-scrs") ? t : null);
+    if (img && img.src) { e.preventDefault(); e.stopPropagation(); zoomImgEl(img); }
+  }, true);
 })();
-
 (function initZoomSwipe() {
   const box = document.getElementById("m-zoom");
   if (!box) return;
-  box.addEventListener("touchstart", function(e) {
-    if (e.touches && e.touches.length === 1) zoomStartX = e.touches[0].clientX;
-  }, { passive: true });
-  box.addEventListener("touchend", function(e) {
-    if (!e.changedTouches || !e.changedTouches.length) return;
-    const dx = e.changedTouches[0].clientX - zoomStartX;
-    if (Math.abs(dx) > 40) stepZoom(dx < 0 ? 1 : -1);
-  }, { passive: true });
+  box.addEventListener("touchstart", e => { if (e.touches && e.touches.length === 1) zoomStartX = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener("touchend", e => { if (e.changedTouches && e.changedTouches.length) { const dx = e.changedTouches[0].clientX - zoomStartX; if (Math.abs(dx) > 40) stepZoom(dx < 0 ? 1 : -1); } }, { passive: true });
 })();
 </script>
 
